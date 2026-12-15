@@ -76,7 +76,7 @@ box.innerHTML=Q.map(q=>`<fieldset class="card q" id="q${q.n}" style="margin:12px
 const f=document.getElementById("f"), pb=document.getElementById("pb"), pc=document.getElementById("pc");
 const answered=()=>Q.filter(q=>f.querySelector(`input[name=a${q.n}]:checked`)).length;
 f.addEventListener("change",e=>{const n=answered();pb.style.width=(n/Q.length*100)+"%";pc.textContent=`أجبت عن ${ar(n)} من ${ar(Q.length)}`;const fs=e.target.closest(".q");if(fs)fs.classList.remove("miss")});
-const paths={low:{t:"المسار الأول: المستوى المنخفض",d:"ستبدأ رحلة «صندوق أسرار المواد» لتتعرّف المواد وتصف خصائصها.",c:"#e76f51"},
+const paths={low:{t:"المسار الأول: المستوى المنخفض",d:"ستبدأ رحلة «بحجم حبة رمل» لتستكشف المواد بمركبة مجهرية وتصف خصائصها.",c:"#e76f51"},
 mid:{t:"المسار الثاني: المستوى المتوسط",d:"ستساعد العالم أبو فروة في مختبره لتلاحظ ما يحدث للمواد في الماء وتقارن بينها.",c:"#b8860b"},
 high:{t:"المسار الثالث: المستوى المرتفع",d:"أحسنت! ستنطلق في مهمة «إنقاذ مختبر أبو فروة» لتتعلم طرق فصل المخاليط.",c:"#1f7a6d"}};
 f.addEventListener("submit",e=>{e.preventDefault();

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>بحجم حبة رمل</title>
+<meta name="claude:search" content="رحلة تعليمية ثلاثية الأبعاد لتلاميذ الصف الثالث في العلوم: يصغر التلميذ مع الروبوت رصد داخل مركبة مجهرية أصغر من حبة رمل، ويستكشف خمسة عوالم مجهولة على طاولة المطبخ هي الملح والماء والرمل والزيت والسكر. يهبط بالأرجل على الصلب ويطفو بالعوّامات على السائل، ويستعمل أدوات المركبة مكان الحواس الآمنة، ويتوقّع ثم يشاهد قطرة ماء عملاقة تذيب البلورات، ويقيس حبيبات الدقيق والرمل والحصى، ويقارن المواد، ثم يعود إلى حجمه ويكشف أسماءها. يتضمن اختبار رخصة الطيار من ثمانية أسئلة، ولوحة للمعلم، ووضع واقع معزز بالكاميرا.">
+<meta name="theme-color" content="#0b3b4a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%230b3b4a'/%3E%3Crect x='22' y='38' width='56' height='26' rx='13' fill='%23fff'/%3E%3Ccircle cx='40' cy='51' r='6' fill='%235ff2ff'/%3E%3Ccircle cx='60' cy='51' r='6' fill='%235ff2ff'/%3E%3Cpath d='M50 38V22' stroke='%23fff' stroke-width='4'/%3E%3Ccircle cx='50' cy='20' r='6' fill='%23ff6a45'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=Lalezar&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<script src="vendor/qrcode/qrcode.js" defer></script>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div id="fallback" hidden><div id="fbPic"></div><p>هذا الجهاز لا يعرض المشاهد ثلاثية الأبعاد، لكن يمكنك متابعة الرحلة بالأسئلة.</p></div>
+<div id="shrink" hidden aria-hidden="true"><div class="ring"></div><div class="ring r2"></div><p class="sk">تصغير المركبة</p><p class="sx" id="shrinkX">×١</p></div>
+<div id="alarm" hidden aria-hidden="true"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <linearGradient id="gGlass" x1="0" x2="1"><stop offset="0" stop-color="#e9f6fd"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#d4ecf8"/></linearGradient>
+  <linearGradient id="gWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fdcf7"/><stop offset="1" stop-color="#5fb7e6"/></linearGradient>
+  <linearGradient id="gOil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd64a"/><stop offset="1" stop-color="#e59f0b"/></linearGradient>
+  <linearGradient id="gSand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efcf96"/><stop offset="1" stop-color="#c9965a"/></linearGradient>
+  <linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe17a"/><stop offset="1" stop-color="#f5a623"/></linearGradient>
+  <pattern id="pHaz" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="16" height="16" fill="#ffc531"/><rect width="8" height="16" fill="#1d2b2f"/></pattern>
+ </defs>
+ <!-- المواد -->
+ <symbol id="m-salt" viewBox="0 0 100 100"><ellipse cx="50" cy="90" rx="34" ry="5" fill="#000" opacity=".12"/><path d="M33 34h34l4 52a4 4 0 0 1-4 4H33a4 4 0 0 1-4-4z" fill="url(#gGlass)" stroke="#8fb9d1" stroke-width="2.5"/><path d="M31 58h38l2 28a4 4 0 0 1-4 4H33a4 4 0 0 1-4-4z" fill="#fff" stroke="#8fb9d1" stroke-width="2.5"/><g fill="#d9e6ef"><rect x="38" y="66" width="4" height="4"/><rect x="52" y="72" width="4" height="4"/><rect x="45" y="80" width="4" height="4"/><rect x="58" y="62" width="4" height="4"/></g><rect x="31" y="16" width="38" height="20" rx="8" fill="#b8c5ce" stroke="#7c8b95" stroke-width="2.5"/><g fill="#5e6b74"><circle cx="42" cy="24" r="2.4"/><circle cx="50" cy="24" r="2.4"/><circle cx="58" cy="24" r="2.4"/><circle cx="46" cy="30" r="2.2"/><circle cx="54" cy="30" r="2.2"/></g><path d="M36 40v40" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/></symbol>
+ <symbol id="m-sand" viewBox="0 0 100 100"><ellipse cx="50" cy="88" rx="42" ry="6" fill="#000" opacity=".12"/><path d="M8 86C16 56 34 38 50 38s34 18 42 48z" fill="url(#gSand)" stroke="#b07d45" stroke-width="2.5"/><g fill="#a8743c"><circle cx="30" cy="70" r="2"/><circle cx="44" cy="58" r="2"/><circle cx="58" cy="66" r="2"/><circle cx="70" cy="76" r="2"/><circle cx="38" cy="80" r="2"/><circle cx="54" cy="50" r="1.8"/><circle cx="64" cy="58" r="1.6"/><circle cx="24" cy="80" r="1.6"/></g><path d="M74 14l-10 34" stroke="#d64545" stroke-width="5" stroke-linecap="round"/><path d="M57 44l14 4-4 14-14-4z" fill="#d64545"/></symbol>
+ <symbol id="m-oil" viewBox="0 0 100 100"><ellipse cx="50" cy="92" rx="26" ry="4" fill="#000" opacity=".12"/><path d="M42 14h16v12l12 14v46a6 6 0 0 1-6 6H36a6 6 0 0 1-6-6V40l12-14z" fill="url(#gGlass)" stroke="#9fb7c4" stroke-width="2.5"/><path d="M32 46h36v40a4 4 0 0 1-4 4H36a4 4 0 0 1-4-4z" fill="url(#gOil)"/><rect x="32" y="56" width="36" height="16" fill="#2fa36b"/><path d="M50 60c-3 4-4 6-4 8a4 4 0 0 0 8 0c0-2-1-4-4-8z" fill="#ffd64a"/><rect x="40" y="8" width="20" height="10" rx="3" fill="#d64545"/><path d="M37 44v40" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".7"/></symbol>
+ <symbol id="m-water" viewBox="0 0 100 100"><ellipse cx="50" cy="92" rx="28" ry="4" fill="#000" opacity=".12"/><path d="M24 14h52l-6 74a4 4 0 0 1-4 4H34a4 4 0 0 1-4-4z" fill="url(#gGlass)" stroke="#8fb9d1" stroke-width="2.5"/><path d="M27 40h46l-4 48a4 4 0 0 1-4 4H35a4 4 0 0 1-4-4z" fill="url(#gWater)" opacity=".9"/><path d="M27 40q11 5 23 0t23 0" fill="none" stroke="#e8f8ff" stroke-width="2.5"/><path d="M34 20l3 64" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85"/></symbol>
+ <symbol id="m-flour" viewBox="0 0 100 100"><ellipse cx="50" cy="88" rx="40" ry="6" fill="#000" opacity=".12"/><path d="M12 86c6-26 22-40 38-40s32 14 38 40z" fill="#fbf8f1" stroke="#d8cfbe" stroke-width="2.5"/><g fill="#e8e1d3"><circle cx="36" cy="70" r="1.2"/><circle cx="50" cy="60" r="1.2"/><circle cx="62" cy="72" r="1.2"/><circle cx="44" cy="78" r="1.2"/><circle cx="70" cy="80" r="1.2"/></g><path d="M68 34c4-6 12-6 14 0 6 0 8 8 2 10H66c-6-2-4-10 2-10z" fill="#fff" stroke="#e2dccf" stroke-width="2"/></symbol>
+ <symbol id="m-gravel" viewBox="0 0 100 100"><ellipse cx="50" cy="88" rx="42" ry="6" fill="#000" opacity=".12"/><path d="M10 84l6-18 16-6 12 10-2 14z" fill="#8d8a86" stroke="#5f5b56" stroke-width="2.5" stroke-linejoin="round"/><path d="M40 84l4-22 18-10 16 8 2 22z" fill="#a39b8f" stroke="#6e665c" stroke-width="2.5" stroke-linejoin="round"/><path d="M74 84l4-14 12-2 4 16z" fill="#7f7569" stroke="#544c43" stroke-width="2.5" stroke-linejoin="round"/><path d="M28 56l6-12 14 0 4 10-10 8z" fill="#b4a58e" stroke="#7a6b55" stroke-width="2.5" stroke-linejoin="round"/></symbol>
+ <symbol id="m-sugar" viewBox="0 0 100 100"><ellipse cx="50" cy="90" rx="36" ry="5" fill="#000" opacity=".12"/><path d="M14 52h72a36 30 0 0 1-72 0z" fill="#f39ab2" stroke="#c4607d" stroke-width="2.5"/><path d="M20 52c4-14 18-20 30-20s26 6 30 20z" fill="#fff" stroke="#d9d4d6" stroke-width="2"/><g fill="#fff" stroke="#cfc8cb" stroke-width="1.5"><path d="M34 40l8-3 2 5-8 3z"/><path d="M52 36l9-2 1 5-9 2z"/><path d="M62 44l8-2 1 4-8 2z"/></g><path d="M64 30l22-22" stroke="#9aa8b2" stroke-width="5" stroke-linecap="round"/><ellipse cx="60" cy="36" rx="9" ry="5" transform="rotate(-45 60 36)" fill="#cfd8e0" stroke="#7c8b95" stroke-width="2"/><path d="M24 18l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" fill="#ffc531"/><path d="M84 46l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#ffc531"/></symbol>
+ <!-- أدوات المركبة -->
+ <symbol id="t-eye" viewBox="0 0 100 100"><rect x="14" y="36" width="52" height="28" rx="8" fill="#13a3a6" stroke="#0b3b4a" stroke-width="4"/><circle cx="74" cy="50" r="16" fill="#dff8ff" stroke="#0b3b4a" stroke-width="5"/><circle cx="74" cy="50" r="7" fill="#1d6fb8"/><circle cx="77" cy="46" r="2.6" fill="#fff"/><rect x="26" y="64" width="10" height="18" fill="#0b3b4a"/><rect x="16" y="80" width="30" height="8" rx="4" fill="#0b3b4a"/></symbol>
+ <symbol id="t-hand" viewBox="0 0 100 100"><path d="M10 84l26-26" stroke="#5b6b75" stroke-width="10" stroke-linecap="round"/><circle cx="38" cy="56" r="8" fill="#13a3a6" stroke="#0b3b4a" stroke-width="3"/><path d="M44 50l14-14" stroke="#5b6b75" stroke-width="9" stroke-linecap="round"/><path d="M56 38c2-10 10-18 20-20l6 6c-8 2-14 8-16 16zM60 42c10-2 18 2 22 10l-6 6c-4-6-10-8-16-6z" fill="#7b5cd6" stroke="#4e3797" stroke-width="3" stroke-linejoin="round"/></symbol>
+ <symbol id="t-nose" viewBox="0 0 100 100"><path d="M48 14c-2 22-14 40-20 50-4 8 2 16 12 16h12c8 0 12-6 10-12" fill="#f4c7a3" stroke="#a8684a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M70 30q10 8 0 18M78 22q18 16 0 34" fill="none" stroke="#2fa36b" stroke-width="4" stroke-linecap="round"/><path d="M60 88q8-6 16 0t16 0" fill="none" stroke="#2fa36b" stroke-width="4" stroke-linecap="round"/></symbol>
+ <symbol id="t-ear" viewBox="0 0 100 100"><path d="M24 70a32 32 0 1 1 52-26" fill="none" stroke="#0b3b4a" stroke-width="5"/><path d="M30 64a24 24 0 0 1 40-30" fill="#dff8ff" stroke="#13a3a6" stroke-width="4"/><circle cx="50" cy="50" r="6" fill="#ff6a45"/><path d="M50 56v26M36 86h28" stroke="#0b3b4a" stroke-width="6" stroke-linecap="round"/><path d="M80 20q8 8 0 16M88 12q14 16 0 32" fill="none" stroke="#1d6fb8" stroke-width="4" stroke-linecap="round"/></symbol>
+ <symbol id="t-tongue" viewBox="0 0 100 100"><path d="M12 40q38 20 76 0-6 36-38 36S18 76 12 40z" fill="#7a2a22" stroke="#4d1712" stroke-width="3.5" stroke-linejoin="round"/><path d="M30 56q20-10 40 0 2 18-20 22-22-4-20-22z" fill="#ef6f86"/><path d="M14 40q36 12 72 0" fill="none" stroke="#fff" stroke-width="5"/><rect x="-6" y="44" width="112" height="15" transform="rotate(-24 50 50)" fill="url(#pHaz)" stroke="#1d2b2f" stroke-width="2"/></symbol>
+ <!-- الهبوط والطفو -->
+ <symbol id="i-legs" viewBox="0 0 100 100"><rect x="6" y="84" width="88" height="10" rx="3" fill="#cfd8de"/><path d="M14 84l8-8 10 8 12-10 14 10 10-6 10 6z" fill="#e8eef2" stroke="#9aa8b2" stroke-width="2"/><rect x="22" y="30" width="56" height="28" rx="14" fill="#fff" stroke="#0b3b4a" stroke-width="4"/><path d="M38 30v28M56 30v28" stroke="#13a3a6" stroke-width="4"/><circle cx="72" cy="44" r="5" fill="#5ff2ff"/><path d="M32 58l-8 22M68 58l8 22" stroke="#22313a" stroke-width="5" stroke-linecap="round"/><path d="M18 80h12M70 80h12" stroke="#22313a" stroke-width="5" stroke-linecap="round"/></symbol>
+ <symbol id="i-float" viewBox="0 0 100 100"><path d="M4 76q12-8 23 0t23 0 23 0 23 0v20H4z" fill="#3aa3e3"/><path d="M4 76q12-8 23 0t23 0 23 0 23 0" fill="none" stroke="#bfe8ff" stroke-width="3"/><rect x="22" y="30" width="56" height="28" rx="14" fill="#fff" stroke="#0b3b4a" stroke-width="4"/><path d="M38 30v28M56 30v28" stroke="#13a3a6" stroke-width="4"/><circle cx="72" cy="44" r="5" fill="#5ff2ff"/><rect x="16" y="60" width="68" height="14" rx="7" fill="#ffc531" stroke="#c48a00" stroke-width="3"/></symbol>
+ <!-- رسوم الخيارات -->
+ <symbol id="o-dissolve" viewBox="0 0 100 100"><path d="M22 18h56l-6 70H28z" fill="#e8f6ff" stroke="#8fb9d1" stroke-width="3"/><path d="M25 40h50l-4 48H29z" fill="#8fd0f2"/><g fill="#fff"><rect x="36" y="52" width="8" height="8" opacity=".9"/><rect x="54" y="62" width="6" height="6" opacity=".55"/><rect x="44" y="74" width="4" height="4" opacity=".3"/></g><g fill="#fff" opacity=".8"><circle cx="62" cy="48" r="1.6"/><circle cx="34" cy="70" r="1.4"/><circle cx="58" cy="80" r="1.2"/></g></symbol>
+ <symbol id="o-stay" viewBox="0 0 100 100"><path d="M22 18h56l-6 70H28z" fill="#e8f6ff" stroke="#8fb9d1" stroke-width="3"/><path d="M25 40h50l-4 48H29z" fill="#8fd0f2"/><g fill="#c79858" stroke="#8a6440" stroke-width="1.5"><circle cx="38" cy="82" r="5"/><circle cx="50" cy="83" r="5"/><circle cx="62" cy="82" r="5"/><circle cx="44" cy="75" r="4.5"/><circle cx="56" cy="75" r="4.5"/></g></symbol>
+ <symbol id="o-float" viewBox="0 0 100 100"><path d="M22 18h56l-6 70H28z" fill="#e8f6ff" stroke="#8fb9d1" stroke-width="3"/><path d="M25 40h50l-4 48H29z" fill="#8fd0f2"/><path d="M36 40h28" stroke="#fff" stroke-width="3"/><g fill="#fff" stroke="#9aa8b2" stroke-width="1.5"><rect x="38" y="32" width="9" height="9"/><rect x="52" y="31" width="9" height="9"/></g></symbol>
+ <symbol id="o-sink" viewBox="0 0 100 100"><path d="M22 18h56l-6 70H28z" fill="#fff7e0" stroke="#c9a24a" stroke-width="3"/><path d="M25 40h50l-4 48H29z" fill="#f2c03a"/><circle cx="50" cy="78" r="8" fill="#2f8fe0" stroke="#fff" stroke-width="2"/><path d="M50 46v18" stroke="#2f8fe0" stroke-width="3" stroke-dasharray="3 4"/></symbol>
+ <symbol id="o-through" viewBox="0 0 100 100"><rect x="4" y="42" width="16" height="16" rx="3" fill="#ffc531" stroke="#c48a00" stroke-width="3"/><path d="M20 44l20-6v24l-20-6z" fill="#fff3c0"/><rect x="40" y="32" width="24" height="36" rx="3" fill="#e8f6ff" stroke="#8fb9d1" stroke-width="3" opacity=".9"/><path d="M64 38l30-8v40l-30-8z" fill="#fff3c0"/><circle cx="86" cy="50" r="6" fill="#ffe17a"/></symbol>
+ <symbol id="o-block" viewBox="0 0 100 100"><rect x="4" y="42" width="16" height="16" rx="3" fill="#ffc531" stroke="#c48a00" stroke-width="3"/><path d="M20 44l20-6v24l-20-6z" fill="#fff3c0"/><rect x="40" y="32" width="24" height="36" rx="3" fill="#6b5a4a" stroke="#3d3229" stroke-width="3"/><path d="M68 40l24 20M92 40L68 60" stroke="#d64545" stroke-width="5" stroke-linecap="round"/></symbol>
+ <symbol id="o-see" viewBox="0 0 100 100"><path d="M10 60h80v30H10z" fill="#c99260"/><path d="M10 64h80M30 60v30M60 60v30" stroke="#a87048" stroke-width="2"/><path d="M10 34h80v26H10z" fill="#8fd0f2" opacity=".6"/><path d="M20 22q30-22 60 0-30 22-60 0z" fill="#fff" stroke="#0b3b4a" stroke-width="3"/><circle cx="50" cy="22" r="7" fill="#1d6fb8"/></symbol>
+ <symbol id="o-nosee" viewBox="0 0 100 100"><path d="M10 34h80v56H10z" fill="#7a6a4a"/><path d="M20 22q30-22 60 0-30 22-60 0z" fill="#fff" stroke="#0b3b4a" stroke-width="3"/><circle cx="50" cy="22" r="7" fill="#1d6fb8"/><path d="M36 50l28 28M64 50L36 78" stroke="#d64545" stroke-width="5" stroke-linecap="round"/></symbol>
+ <symbol id="o-shape" viewBox="0 0 100 100"><rect x="8" y="38" width="38" height="38" rx="3" fill="#3aa3e3" stroke="#0b6f86" stroke-width="3"/><circle cx="72" cy="57" r="21" fill="#3aa3e3" stroke="#0b6f86" stroke-width="3"/><path d="M14 46h10M58 46q6-6 12-6" stroke="#bfe8ff" stroke-width="3" stroke-linecap="round"/></symbol>
+ <symbol id="o-same" viewBox="0 0 100 100"><rect x="8" y="38" width="38" height="38" rx="3" fill="none" stroke="#0b6f86" stroke-width="3"/><circle cx="72" cy="57" r="21" fill="none" stroke="#0b6f86" stroke-width="3"/><path d="M18 70q8-14 18 0z M62 70q8-14 18 0z" fill="#3aa3e3"/></symbol>
+ <symbol id="o-rough" viewBox="0 0 100 100"><path d="M6 70l8-14 8 10 9-18 8 14 9-10 8 16 9-20 8 14 9-8 8 16v20H6z" fill="#c79858" stroke="#8a6440" stroke-width="3" stroke-linejoin="round"/><g fill="#8a6440"><circle cx="24" cy="78" r="2"/><circle cx="48" cy="82" r="2"/><circle cx="72" cy="78" r="2"/></g></symbol>
+ <symbol id="o-smooth" viewBox="0 0 100 100"><path d="M6 66q44-22 88 0v24H6z" fill="#dff4fb" stroke="#8fb9d1" stroke-width="3"/><path d="M22 60q20-8 40-4" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/></symbol>
+ <symbol id="o-sticky" viewBox="0 0 100 100"><path d="M40 8h20v22a10 10 0 0 1-20 0z" fill="#7b5cd6" stroke="#4e3797" stroke-width="3"/><path d="M48 38q-4 18 0 34M52 38q4 18 0 34" stroke="#f2b100" stroke-width="4" fill="none"/><path d="M6 76q22-8 44 0t44 0v18H6z" fill="#f2b100" stroke="#c48a00" stroke-width="3"/></symbol>
+ <symbol id="o-slip" viewBox="0 0 100 100"><path d="M40 8h20v22a10 10 0 0 1-20 0z" fill="#7b5cd6" stroke="#4e3797" stroke-width="3"/><path d="M50 46c-4 6-6 9-6 12a6 6 0 0 0 12 0c0-3-2-6-6-12z" fill="#8fd0f2"/><path d="M36 48v10M64 48v10" stroke="#8fb9d1" stroke-width="3" stroke-linecap="round"/><path d="M6 78q22-8 44 0t44 0v16H6z" fill="#8fd0f2"/></symbol>
+ <!-- أيقونات الواجهة -->
+ <symbol id="i-star" viewBox="0 0 100 100"><path d="M50 6l13 27 30 4-22 21 5 30-26-14-26 14 5-30L7 37l30-4z" fill="url(#gGold)" stroke="#c97c00" stroke-width="5" stroke-linejoin="round"/></symbol>
+ <symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+ <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="11" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 10h5M13 14h4M6 16h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+ <symbol id="i-voice" viewBox="0 0 24 24"><rect x="4" y="5" width="12" height="9" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 9.5h.01M12 9.5h.01" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M10 5V2.5M7 18l3-4 3 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19 7q2 2.5 0 5M21.2 5q3.6 4.5 0 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+ <symbol id="i-sound" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="17.5" cy="16" r="2.5" fill="currentColor"/></symbol>
+ <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5q2 3.5 0 7M18.5 6q4 6 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="i-hint" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+ <symbol id="i-ar" viewBox="0 0 24 24"><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 7l5 2.8v5.4L12 18l-5-2.8V9.8z M7 9.8l5 2.8 5-2.8 M12 12.6V18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+ <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2.5" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-teacher" viewBox="0 0 24 24"><rect x="9" y="3" width="13" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 21c0-3.5 1.8-6 4-6s3 1 4.5 1H14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="i-ship" viewBox="0 0 100 100"><rect x="16" y="34" width="62" height="32" rx="16" fill="#fff" stroke="#0b3b4a" stroke-width="4"/><path d="M34 34v32M52 34v32" stroke="#13a3a6" stroke-width="5"/><circle cx="70" cy="50" r="6" fill="#5ff2ff"/><path d="M16 50h-8M30 34l-8-12h14" fill="#ff6a45" stroke="#ff6a45" stroke-width="4" stroke-linejoin="round"/><path d="M78 42l14 8-14 8" fill="#ff6a45"/></symbol>
+</svg>
+
+<header id="hud" hidden>
+  <button class="ib" id="hMap" type="button" aria-label="خريطة الطاولة"><svg><use href="#i-map"/></svg></button>
+  <div class="brand">بحجم حبة رمل</div>
+  <ol id="hWorlds" aria-label="العوالم المكتشفة"></ol>
+  <button class="ib" id="hCards" type="button" aria-label="ألبوم بطاقات الاكتشاف"><svg><use href="#i-card"/></svg></button>
+  <button class="ib on" id="hVoice" type="button" aria-pressed="true" aria-label="صوت رَصَد"><svg><use href="#i-voice"/></svg></button>
+  <button class="ib on" id="hSfx" type="button" aria-pressed="true" aria-label="المؤثرات الصوتية"><svg><use href="#i-sound"/></svg></button>
+</header>
+
+<!-- شاشة البداية -->
+<section id="sTitle" class="scr" hidden>
+  <div class="tcard">
+    <p class="kicker"><span>المسار الأول</span> العلوم · الصف الثالث</p>
+    <h1>بحجم حبة رمل</h1>
+    <p class="lead">اصغر مع الروبوت رَصَد حتى تصبح أصغر من حبة رمل، وطِر بالمركبة المجهرية إلى خمسة عوالم مجهولة على طاولة المطبخ. اكتشفها بأدوات المركبة… ثم اكشف أسماءها!</p>
+    <div class="trob"><div class="rasad big" id="tRasad"></div><div class="tbubble" id="tSay">مرحبًا يا كابتن! المركبة جاهزة للإقلاع.</div></div>
+    <div id="tNew">
+      <label for="tName" class="lbl">ما اسمك يا كابتن؟</label>
+      <div class="row"><input id="tName" type="text" maxlength="30" autocomplete="off" placeholder="اكتب اسمك هنا"><button class="btn big" id="tGo" type="button">أقلِع <svg><use href="#i-next"/></svg></button></div>
+    </div>
+    <div id="tResume" hidden>
+      <div class="row"><button class="btn big" id="tCont" type="button">أكمل الرحلة <svg><use href="#i-next"/></svg></button><button class="btn ghost" id="tNewKid" type="button">طيار جديد</button></div>
+    </div>
+    <nav class="tlinks"><button type="button" class="lnk" id="tHelp">كيف أطير؟</button><button type="button" class="lnk" id="tQuiz">اختبار الرخصة</button><button type="button" class="lnk" id="tAR"><svg><use href="#i-ar"/></svg> بلّورة على طاولتي</button><button type="button" class="lnk" id="tTeach"><svg><use href="#i-teacher"/></svg> لوحة المعلم</button></nav>
+  </div>
+</section>
+
+<!-- قمرة القيادة -->
+<section id="panel" hidden aria-live="polite">
+  <div class="phead"><span id="pBadge" class="wbadge"></span><div class="ptit"><small id="pKick"></small><h2 id="pTitle"></h2></div><ol id="pDots" aria-hidden="true"></ol></div>
+  <div class="talk"><div class="rasad" id="pRasad"></div><div class="bubble"><p id="pSay"></p><button class="ib sm" id="pReplay" type="button" aria-label="أعد قراءة كلام رصد"><svg><use href="#i-replay"/></svg></button></div></div>
+  <div id="pAsk" class="ask"></div>
+  <div id="pDock" class="dock" hidden></div>
+  <div id="pFeed" class="feed" role="status"></div>
+  <div id="pCard" class="wcard" hidden></div>
+  <div class="pfoot"><button class="btn ghost sm" id="pHint" type="button" hidden><svg><use href="#i-hint"/></svg> تلميح</button><span class="sp"></span><button class="btn" id="pNext" type="button" hidden>التالي <svg><use href="#i-next"/></svg></button></div>
+</section>
+
+<!-- النوافذ -->
+<div id="modal" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mTitle"><button class="ib mclose" id="mClose" type="button" aria-label="إغلاق"><svg><use href="#i-x"/></svg></button><div id="mBody"></div></div></div>
+
+<section id="sQuiz" class="scr sheet" hidden></section>
+<section id="sTeach" class="scr sheet" hidden></section>
+<section id="sAR" hidden>
+  <video id="arVid" playsinline muted autoplay></video>
+  <canvas id="arCan"></canvas>
+  <div class="arui" id="arUI">
+    <div class="artop"><p id="arMsg">حرّك الجهاز ببطء…</p><button class="ib" id="arClose" type="button" aria-label="خروج من الواقع المعزز"><svg><use href="#i-x"/></svg></button></div>
+    <div class="arbot" id="arBot"></div>
+  </div>
+</section>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p class="nos">هذه الرحلة تحتاج إلى تفعيل JavaScript في المتصفح.</p></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
