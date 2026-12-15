@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الحياة السرّية داخل الكأس</title>
+<meta name="description" content="نشاط المسار الثاني لدرس التغيرات الفيزيائية (الصف الثالث): يصبح التلميذ مخرج فيلم وثائقي علمي، يصوّر ما يحدث للملح والرمل والسكر والزيت في الماء بكاميرا تبطّئ الزمن وترجعه، ويلتقط لحظة الدليل، ويقارن بين المواد في غرفة المونتاج، ثم يشاهد فيلمه بصوته.">
+<meta name="theme-color" content="#0b1220">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='14' y='38' width='72' height='50' rx='8' fill='%23262b35'/%3E%3Crect x='14' y='20' width='72' height='14' rx='3' fill='%23ffc531' transform='rotate(-12 14 34)'/%3E%3Ccircle cx='38' cy='60' r='8' fill='%23fff'/%3E%3Ccircle cx='62' cy='60' r='8' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=Reem+Kufi:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+ <defs>
+  <pattern id="kkStripe" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><rect width="26" height="26" fill="#fff"/><rect width="13" height="26" fill="#1b1e24"/></pattern>
+  <pattern id="kkGold" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><rect width="26" height="26" fill="#ffe9a3"/><rect width="13" height="26" fill="#c98a12"/></pattern>
+  <linearGradient id="gGoldBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe58a"/><stop offset=".5" stop-color="#f4b62a"/><stop offset="1" stop-color="#b9780a"/></linearGradient>
+ </defs>
+ <!-- أيقونات -->
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/></symbol>
+ <symbol id="i-rev" viewBox="0 0 24 24"><path d="M11.5 5v14L2 12zM22 5v14l-9.5-7z" fill="currentColor"/></symbol>
+ <symbol id="i-stepb" viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z" fill="currentColor"/></symbol>
+ <symbol id="i-stepf" viewBox="0 0 24 24"><path d="M18 5h-2.5v14H18zM4 5v14l10.5-7z" fill="currentColor"/></symbol>
+ <symbol id="i-start" viewBox="0 0 24 24"><path d="M4 4h3v16H4zM21 4v16L8.5 12z" fill="currentColor"/></symbol>
+ <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M7 10h6M10 7v6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+ <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 7h3.2l1.6-2.4h6.4L16.8 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z" fill="currentColor"/><circle cx="12" cy="13.2" r="4.3" fill="#0b1220"/><circle cx="12" cy="13.2" r="2.6" fill="currentColor"/></symbol>
+ <symbol id="i-mic" viewBox="0 0 24 24"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8 21.5h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+ <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="2.5" fill="currentColor"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12M6.5 10L12 15.5 17.5 10M4 20h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-again" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+ <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 11V5.5a1.6 1.6 0 0 1 3.2 0V10V3.8a1.6 1.6 0 0 1 3.2 0V10V5a1.6 1.6 0 0 1 3.2 0v8.5c0 4.5-2.6 8-6.8 8-3 0-4.6-1.6-6-4l-2.3-4a1.6 1.6 0 0 1 2.7-1.7L8 14" fill="currentColor"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5L19.5 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></symbol>
+ <symbol id="i-glove" viewBox="0 0 48 48"><path d="M14 44V24l-5-7a3 3 0 0 1 5-3l3 4V8a3 3 0 0 1 6 0v10V6a3 3 0 0 1 6 0v12V8a3 3 0 0 1 6 0v12-6a3 3 0 0 1 6 0v14c0 9-5 16-13 16z" fill="#4fa3ff" stroke="#1d5fa8" stroke-width="2.4" stroke-linejoin="round"/><path d="M14 38h22" stroke="#1d5fa8" stroke-width="2.4"/></symbol>
+ <symbol id="i-tongue" viewBox="0 0 48 48"><path d="M8 18q16 10 32 0" fill="none" stroke="#7a2a3a" stroke-width="3.5" stroke-linecap="round"/><path d="M15 21q-1 19 9 19t9-19q-9 4-18 0z" fill="#ff6b8a" stroke="#b63a58" stroke-width="2.4"/><path d="M24 24v9" stroke="#b63a58" stroke-width="2"/></symbol>
+ <symbol id="i-ear" viewBox="0 0 48 48"><path d="M15 20a10 10 0 0 1 20 0c0 7-6 8-7 13-1 4-4 7-8 6" fill="#ffc9a8" stroke="#a8603a" stroke-width="3" stroke-linecap="round"/><path d="M20 20a5 5 0 0 1 10 1c0 3-3 4-4 6" fill="none" stroke="#a8603a" stroke-width="3" stroke-linecap="round"/></symbol>
+ <symbol id="i-label" viewBox="0 0 48 48"><path d="M10 14h28v26H10z" fill="#fff6dc" stroke="#9b7a2c" stroke-width="2.6" rx="3"/><path d="M16 23h16M16 30h11" stroke="#9b7a2c" stroke-width="3" stroke-linecap="round"/><circle cx="34" cy="10" r="6" fill="#ffc531" stroke="#9b7a2c" stroke-width="2.4"/></symbol>
+ <symbol id="i-eye" viewBox="0 0 48 48"><path d="M4 24q20-22 40 0q-20 22-40 0z" fill="#fff" stroke="#2b3a55" stroke-width="3"/><circle cx="24" cy="24" r="8" fill="#2b7bd6"/><circle cx="24" cy="24" r="3.6" fill="#0b1220"/></symbol>
+</svg>
+
+<!-- ———————— شاشة العنوان (الملصق) ———————— -->
+<section id="scrTitle" class="scr on" aria-labelledby="posterTitle">
+ <div class="poster">
+  <div class="rays" aria-hidden="true"></div>
+  <p class="present">استوديو الصف الثالث يقدّم</p>
+  <h1 id="posterTitle" class="ptitle"><span>الحياة السرّية</span><span>داخل الكأس</span></h1>
+  <p class="tag">فيلم وثائقي علمي… <b>أنت مخرجه</b></p>
+  <div class="posterArt" id="posterArt" aria-hidden="true"></div>
+  <form id="nameForm" class="nameForm" autocomplete="off">
+   <label for="nameIn">اسم المخرج</label>
+   <div class="nameRow"><input id="nameIn" maxlength="24" placeholder="اكتب اسمك هنا" required><button class="btn gold" id="goBtn" type="submit">ابدأ التصوير</button></div>
+   <p class="resume" id="resumeBox" hidden></p>
+  </form>
+  <div class="posterFoot"><button class="link" id="tTeach" type="button">لوحة المعلم</button><span>·</span><span>العلوم – الصف الثالث – التغيرات الفيزيائية</span></div>
+ </div>
+</section>
+
+<!-- ———————— الاستوديو ———————— -->
+<section id="scrStudio" class="scr" aria-label="استوديو التصوير">
+ <div class="stageWrap" id="stageWrap">
+  <canvas id="stage"></canvas>
+  <div class="vf" id="vf" aria-hidden="true">
+   <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+   <div class="vfTop"><span class="rec" id="vfRec"><b></b>REC</span><span class="mode" id="vfMode">استعداد</span><span class="tc" id="vfTc">00:00:00</span></div>
+   <div class="vfBadges"><span id="vfSpeed" hidden>×½</span><span id="vfZoom" hidden>عدسة مقرّبة</span></div>
+   <div class="vfCross"></div>
+  </div>
+  <div class="slateFx" id="slateFx" hidden aria-hidden="true"><div class="slateCard"><div class="sStick"></div><div class="sBody"><p class="sScene" id="slateScene">المشهد ١</p><p class="sTitle" id="slateTitle"></p><p class="sTake">اللقطة ١ · إخراج: <span id="slateDir"></span></p></div></div></div>
+  <div class="stirHint" id="stirHint" hidden aria-hidden="true"><svg viewBox="0 0 120 60"><path d="M10 30h100" stroke="rgba(255,255,255,.5)" stroke-width="3" stroke-dasharray="6 8"/><use href="#i-hand" x="45" y="8" width="34" height="34" class="hhand"/></svg><p>حرّك الماء: اسحب إصبعك يمينًا ويسارًا</p></div>
+  <div class="bench" id="bench" hidden aria-hidden="true"></div>
+  <div class="player" id="player" hidden dir="ltr">
+   <div class="scrub"><input type="range" id="scrub" min="0" max="1000" value="0" step="1" aria-label="الزمن في اللقطة"><div class="marks" id="marks"></div></div>
+   <div class="pbtns">
+    <button class="pb" id="pStart" aria-label="إلى البداية" title="إلى البداية"><svg><use href="#i-start"/></svg></button>
+    <button class="pb" id="pRev" aria-label="رجّع الزمن" title="رجّع الزمن"><svg><use href="#i-rev"/></svg></button>
+    <button class="pb" id="pStepB" aria-label="إطار إلى الوراء" title="إطار إلى الوراء"><svg><use href="#i-stepb"/></svg></button>
+    <button class="pb big" id="pPlay" aria-label="تشغيل" title="تشغيل"><svg><use href="#i-play"/></svg></button>
+    <button class="pb" id="pStepF" aria-label="إطار إلى الأمام" title="إطار إلى الأمام"><svg><use href="#i-stepf"/></svg></button>
+    <div class="speeds" role="group" aria-label="سرعة التشغيل" dir="rtl"><button data-sp="1" class="on">عادي</button><button data-sp="0.5">بطيء</button><button data-sp="0.2">بطيء جدًا</button></div>
+    <button class="pb" id="pZoom" aria-label="العدسة المقرّبة" aria-pressed="false" title="العدسة المقرّبة"><svg><use href="#i-zoom"/></svg></button>
+    <button class="pb shot" id="pShot" aria-label="التقط لحظة الدليل"><svg><use href="#i-cam"/></svg><span>التقط</span></button>
+   </div>
+  </div>
+  <div class="flash" id="flash" aria-hidden="true"></div>
+ </div>
+ <aside class="panel" id="panel">
+  <div class="kkDock" id="kkDock"><div class="bubble" id="bubble" role="status" aria-live="polite"></div><div class="kkSpot" id="kkSpot"></div></div>
+  <div class="task" id="task"></div>
+  <div class="panelFoot"><div class="sceneDots" id="sceneDots" aria-hidden="true"></div><button class="icoBtn" id="sndBtn" aria-label="الصوت" title="الصوت"><svg><use href="#i-sound"/></svg></button></div>
+ </aside>
+</section>
+
+<!-- ———————— غرفة المونتاج ———————— -->
+<section id="scrEdit" class="scr" aria-label="غرفة المونتاج">
+ <header class="editHead"><h2 id="editTitle">غرفة المونتاج</h2><p id="editSub">ضع كل بطاقة ملاحظة في مكانها: تحت مادة واحدة، أو في الوسط إذا كانت للمادتين معًا.</p></header>
+ <div class="editScreens"><canvas id="editCv"></canvas><div class="editLbls"><span id="lblA"></span><span id="lblB"></span></div></div>
+ <div class="zones" id="zones">
+  <div class="zone" data-z="a" tabindex="0"><h3 id="zA"></h3><div class="zin"></div></div>
+  <div class="zone both" data-z="both" tabindex="0"><h3>كلاهما</h3><div class="zin"></div></div>
+  <div class="zone" data-z="b" tabindex="0"><h3 id="zB"></h3><div class="zin"></div></div>
+ </div>
+ <div class="chips" id="chips" aria-label="بطاقات الملاحظة"></div>
+ <div class="editFoot"><div class="kkMini" id="kkEdit"></div><p class="editMsg" id="editMsg" role="status" aria-live="polite"></p><button class="btn gold" id="editCheck">راجع المونتاج</button></div>
+</section>
+
+<!-- ———————— العرض الأول ———————— -->
+<section id="scrPremiere" class="scr" aria-label="العرض الأول للفيلم">
+ <div class="cinema">
+  <div class="screenBox"><canvas id="filmCv" width="1280" height="720"></canvas><div class="curtain l"></div><div class="curtain r"></div></div>
+  <div class="seats" aria-hidden="true"></div>
+  <div class="premBar"><p id="premMsg" role="status" aria-live="polite"></p><div class="premBtns">
+   <button class="btn ghost" id="premAgain"><svg><use href="#i-again"/></svg>شاهد مرة أخرى</button>
+   <button class="btn ghost" id="premDown" hidden><svg><use href="#i-down"/></svg>نزّل فيلمي</button>
+   <button class="btn gold" id="premNext">إلى لجنة المهرجان</button></div></div>
+ </div>
+</section>
+
+<!-- ———————— لجنة المهرجان ———————— -->
+<section id="scrJury" class="scr" aria-label="لجنة المهرجان">
+ <div class="juryWrap">
+  <header class="juryHead"><div class="judges" aria-hidden="true"><i></i><i></i><i></i></div><h2>لجنة مهرجان الأفلام العلمية</h2><p id="juryProg"></p></header>
+  <div class="jCard" id="jCard"></div>
+ </div>
+</section>
+
+<!-- ———————— النتيجة ———————— -->
+<section id="scrResult" class="scr" aria-label="النتيجة">
+ <div class="resWrap" id="resWrap"></div>
+</section>
+
+<!-- ———————— لوحة المعلم ———————— -->
+<section id="scrTeacher" class="scr" aria-label="لوحة المعلم">
+ <div class="teachWrap" id="teachWrap"></div>
+</section>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="mBox" id="mBox"></div></div>
+<div class="grain" aria-hidden="true"></div>
+
+<script src="vendor/qrcode/qrcode.js" defer></script>
+<script src="js/sim.js" defer></script>
+<script src="js/data.js" defer></script>
+<script src="js/audio.js" defer></script>
+<script src="js/art.js" defer></script>
+<script src="js/film.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>
