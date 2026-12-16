@@ -8,6 +8,8 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // نسخة المعاينة داخل Claude: لا تسمح بالميكروفون ولا بالتنزيل، فنخفي ما يعتمد عليهما
+  const PREVIEW = !!window.P2_PREVIEW;
   const store = {
     get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* التخزين غير متاح */ } },
@@ -388,7 +390,7 @@
 
     narrate(stp, sc) {
       const cap = S.captions[sc.mat] || '';
-      if (!A.mic.supported()) { say('لا يمكن تسجيل الصوت على هذا الجهاز، لذلك سنضع تعليقك المكتوب في الفيلم.'); setTask(nextBtn()); onNext(nextStep); return; }
+      if (PREVIEW || !A.mic.supported()) { say(PREVIEW ? 'التسجيل الصوتي يعمل في الرابط الكامل للنشاط. هنا سنضع تعليقك المكتوب في الفيلم.' : 'لا يمكن تسجيل الصوت على هذا الجهاز، لذلك سنضع تعليقك المكتوب في الفيلم.'); setTask(nextBtn()); onNext(nextStep); return; }
       say('الآن صوتك! سجّل تعليقًا صوتيًا لمشهدك: اقرأ التعليق أو صِف ما رأيته بكلماتك.');
       let take = S.narr[sc.mat] || null, h = null, timer = 0;
       const render = (state) => {
@@ -654,7 +656,7 @@
     try { await Promise.all(['700 60px "Aref Ruqaa"', '700 40px "Baloo Bhaijaan 2"', '800 40px "Baloo Bhaijaan 2"', '600 30px "Reem Kufi"'].map((f) => document.fonts.load(f))); } catch (e) { /* */ }
     const fc = $('#filmCv'); const g2 = fc.getContext('2d'); g2.fillStyle = '#000'; g2.fillRect(0, 0, fc.width, fc.height);
     await wait(500); cin.classList.add('open'); A.sfx.applause(1.6); await wait(1600);
-    runFilm(true);
+    runFilm(!PREVIEW);
   }
   function filmInput() {
     const sc = (id) => D.SCENES.find((s) => s.id === id);
@@ -753,12 +755,12 @@
       <h2>${tier.name}</h2><p class="score">قرار اللجنة: ${n2a(score)} من ${n2a(D.JURY.length)} · المخرج ${esc(S.name)}</p>
       <div class="resMsg">${esc(tier.msg)}${weak.length && tier.id !== 'gold' ? `<br>ركّز على: ${weak.join('، ')}.` : ''}</div>
       <div class="bars">${[5, 6, 7, 8].map((s) => { const p = per[s].t ? Math.round((per[s].c / per[s].t) * 100) : 0; return `<div class="bar"><span>${D.SUB_SHORT[s]}</span><span class="tr"><b class="${p < 60 ? 'low' : ''}" style="width:${p}%"></b></span><span>${n2a(p)}٪</span></div>`; }).join('')}</div>
-      <div class="resBtns"><button class="btn ghost" id="rFilm"><svg><use href="#i-play"/></svg>شاهد فيلمي</button><button class="btn ghost" id="rPoster"><svg><use href="#i-down"/></svg>نزّل ملصق فيلمي</button>
+      <div class="resBtns"><button class="btn ghost" id="rFilm"><svg><use href="#i-play"/></svg>شاهد فيلمي</button>${PREVIEW ? '' : '<button class="btn ghost" id="rPoster"><svg><use href="#i-down"/></svg>نزّل ملصق فيلمي</button>'}
       ${tier.id !== 'gold' ? '<button class="btn gold" id="rJury">أعد أسئلة اللجنة</button>' : ''}<button class="btn ghost" id="rNew">مخرج جديد</button></div>`;
     setTimeout(() => (tier.id === 'gold' ? (A.sfx.fanfare(), A.sfx.applause(3)) : A.sfx.sparkle()), 1500);
     A.speak(`${tier.name}. ${tier.msg}`, () => {});
     $('#rFilm').onclick = () => { A.sfx.tap(); show('scrPremiere'); $('#scrPremiere .cinema').classList.add('open'); $('#premNext').textContent = 'إلى النتيجة'; $('#premNext').onclick = () => { if (filmCtl) filmCtl.stop(); show('scrResult'); }; runFilm(false); };
-    $('#rPoster').onclick = async () => {
+    if ($('#rPoster')) $('#rPoster').onclick = async () => {
       A.sfx.tap();
       try { await document.fonts.load('700 60px "Aref Ruqaa"'); } catch (e) { /* */ }
       const c = FILM.poster({ name: S.name, rec: rush('salt'), t: (S.captures.salt || {}).during || 6, tier: tier.id, award: tier.name, date: new Date().toLocaleDateString('ar-BH', { year: 'numeric', month: 'long', day: 'numeric' }) });
@@ -791,9 +793,9 @@
       <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>التلميذ</th><th>التاريخ</th><th>درجة اللجنة</th><th>الجائزة</th>${[5, 6, 7, 8].map((s) => `<th>${D.SUB_SHORT[s]}</th>`).join('')}<th>توقّعات صحيحة</th><th>تسجيلات صوتية</th><th>الدقائق</th></tr></thead><tbody>
       ${recs.map((r) => `<tr><td>${esc(r.name)}</td><td>${n2a(new Date(r.date).toLocaleDateString('ar-BH'))}</td><td>${n2a(r.score)} / ٦</td><td>${r.tier === 'gold' ? 'ذهبي' : r.tier === 'silver' ? 'فضي' : 'متدرّب'}</td>${[5, 6, 7, 8].map((s) => `<td>${r.per && r.per[s] && r.per[s].t ? n2a(Math.round((r.per[s].c / r.per[s].t) * 100)) + '٪' : '–'}</td>`).join('')}<td>${n2a(r.pred || '–')}</td><td>${n2a(r.voice || 0)}</td><td>${n2a(r.mins)}</td></tr>`).join('') || '<tr><td colspan="11">لا توجد نتائج بعد.</td></tr>'}</tbody></table></div>
       <div class="qrBox"><div class="qr">${qrSVG(D.FULL_URL)}</div><div><b>رابط النشاط للتلاميذ</b><p dir="ltr" style="margin:4px 0;word-break:break-all">${D.FULL_URL}</p><p style="margin:0;color:var(--muted)">النتائج تُحفظ على كل جهاز وحده. صدّرها من كل جهاز ثم اجمعها.</p></div></div>
-      <div class="row"><button class="btn gold" id="tCsv"><svg><use href="#i-down"/></svg>تصدير النتائج (CSV)</button><button class="btn ghost" id="tBack">رجوع إلى النشاط</button><button class="btn red" id="tClear">حذف كل النتائج</button></div>`;
+      <div class="row">${PREVIEW ? '' : '<button class="btn gold" id="tCsv"><svg><use href="#i-down"/></svg>تصدير النتائج (CSV)</button>'}<button class="btn ghost" id="tBack">رجوع إلى النشاط</button><button class="btn red" id="tClear">حذف كل النتائج</button></div>`;
     $('#tBack').onclick = () => { location.hash = ''; };
-    $('#tCsv').onclick = () => {
+    if ($('#tCsv')) $('#tCsv').onclick = () => {
       const head = ['الاسم', 'التاريخ', 'درجة اللجنة من 6', 'الجائزة', ...[5, 6, 7, 8].map((s) => D.SUB_SHORT[s] + ' %'), 'توقعات صحيحة', 'تسجيلات صوتية', 'الدقائق'];
       const rows = recs.map((r) => [r.name, new Date(r.date).toLocaleString('en-GB'), r.score, r.tier, ...[5, 6, 7, 8].map((s) => (r.per && r.per[s] && r.per[s].t ? Math.round((r.per[s].c / r.per[s].t) * 100) : '')), r.pred, r.voice, r.mins]);
       const csv = '﻿' + [head, ...rows].map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
