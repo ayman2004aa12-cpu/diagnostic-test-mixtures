@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b1446">
+<title>بطولة الغمّيضة الكبرى</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&family=Lalezar&display=swap">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;position:fixed;inset:0;font-family:Cairo,Tahoma,sans-serif;background:linear-gradient(180deg,#e8e1d4 0%,#d9cfbd 50%,#9b6b43 50.2%,#a8794e 72%,#8c6040 100%)}
+body.cam{background:#000}
+#camv{position:fixed;inset:0;width:100vw;height:100vh;object-fit:cover;z-index:0;display:none}
+body.cam #camv{display:block}
+canvas{position:fixed;inset:0;display:block;width:100vw;height:100vh;touch-action:none;z-index:1}
+#pc{position:fixed;left:8px;top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:6px;z-index:2147483001;align-items:center}
+body.on #pc{display:flex}
+#pc button{width:44px;height:44px;border-radius:14px;border:2px solid #5CE1FF;background:rgba(14,10,40,.85);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 0 10px rgba(92,225,255,.45)}
+#pc button:active{transform:scale(.92)}
+#pc span{font-size:11px;font-weight:800;color:#fff;background:rgba(14,10,40,.8);border-radius:8px;padding:2px 5px;writing-mode:vertical-rl}
+#gate{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;
+ background:radial-gradient(circle at 50% 30%,#3b2a8a 0%,#1b1446 60%,#0d0a26 100%);color:#fff;text-align:center}
+#gate .box{max-width:460px;width:100%}
+#gate h1{font-family:Lalezar,Cairo,sans-serif;font-weight:400;font-size:clamp(34px,9vw,52px);margin:0 0 4px;color:#FF5FA2;text-shadow:0 0 14px rgba(255,95,162,.8),0 0 30px rgba(255,95,162,.5)}
+#gate .sub{font-size:18px;font-weight:800;color:#FFE14D;margin:0 0 14px}
+#gate .drop{font-size:64px;line-height:1;margin:4px 0 6px;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-6deg)}}
+#gate p{font-size:15.5px;line-height:1.9;margin:6px 0;color:#e8e6ff}
+#gate .btn{display:block;width:100%;margin:10px 0;padding:14px 10px;border-radius:18px;border:0;font:800 19px Cairo,sans-serif;cursor:pointer;color:#1b1446;background:linear-gradient(180deg,#7CF0FF,#36C7F0);box-shadow:0 6px 0 #1d7fa3,0 0 22px rgba(92,225,255,.55)}
+#gate .btn.b2{background:linear-gradient(180deg,#FFE97A,#FFC93C);box-shadow:0 6px 0 #b8861a,0 0 22px rgba(255,225,77,.45)}
+#gate .btn:active{transform:translateY(3px);box-shadow:0 3px 0 #1d7fa3}
+#gate .small{font-size:12px;color:#b9b5e8;margin-top:12px}
+#gate .err{color:#FFB4B4;font-weight:800;min-height:1.2em}
+#ld{position:fixed;inset:0;display:none;align-items:center;justify-content:center;font-size:20px;color:#fff;font-weight:800;z-index:5;text-shadow:0 2px 6px #000}
+</style>
+</head><body>
+<video id="camv" playsinline muted autoplay></video>
+<div id="gate"><div class="box">
+  <div class="drop">💧</div>
+  <h1>بطولة الغمّيضة الكبرى</h1>
+  <div class="sub">من يختبئ في الماء؟</div>
+  <p>ستة متسابقين يحاولون الاختباء في الماء. توقّع، وحرّك الماء، وابحث من كل الجهات، ثم احكم: <b>محلول</b> أم <b>مخلوط غير متجانس</b>؟ واختر دليلك.</p>
+  <button class="btn" id="goCam">📷 العب فوق طاولتي بالكاميرا</button>
+  <button class="btn b2" id="go3d">🎮 العب بدون كاميرا</button>
+  <div class="err" id="err"></div>
+  <p class="small">ضع الجهاز أمامك ووجّه الكاميرا إلى سطح الطاولة. اسحب بإصبعك لتدوير المنصّة، وأزرار 🎥 على اليسار لتغيير زاوية النظر.<br>الرسوم والأصوات مصنوعة بالشيفرة. الخطوط Lalezar وCairo (OFL)، والمحرّك three.js (MIT).</p>
+</div></div>
+<div id="ld">جارٍ تجهيز الحلبة…</div>
+<div id="pc" aria-label="زاوية النظر">
+  <span>🎥 تحرّك</span>
+  <button id="cU" aria-label="أعلى">⬆️</button>
+  <button id="cL" aria-label="دُر يسارًا">↩️</button>
+  <button id="cR" aria-label="دُر يمينًا">↪️</button>
+  <button id="cD" aria-label="أسفل">⬇️</button>
+  <button id="cI" aria-label="اقترب">➕</button>
+  <button id="cO" aria-label="ابتعد">➖</button>
+</div>
+<script src="vendor/three/three.min.js"></script>
+<script>
+(function () {
+  var started = false;
+  function boot(useCam) {
+    if (started) return; started = true;
+    document.getElementById('gate').remove();
+    document.getElementById('ld').style.display = 'flex';
+    document.body.classList.add('on'); if (useCam) document.body.classList.add('cam');
+    var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.setSize(innerWidth, innerHeight); renderer.setClearColor(0, 0);
+    renderer.outputEncoding = THREE.sRGBEncoding; document.body.appendChild(renderer.domElement);
+    var scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.01, 50);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+    var plat = new THREE.Group(); plat.scale.setScalar(0.0109); scene.add(plat);
+    var obj = new THREE.Object3D(); plat.add(obj);
+    var cam = { az: 0, el: useCam ? 30 : 34, d: innerWidth < innerHeight ? 1.75 : 1.25, ty: 0.12 }, goal = Object.assign({}, cam);
+    var place = function () { var a = cam.az * Math.PI / 180, e = cam.el * Math.PI / 180; camera.position.set(Math.sin(a) * Math.cos(e) * cam.d, cam.ty + Math.sin(e) * cam.d, Math.cos(a) * Math.cos(e) * cam.d); camera.lookAt(0, cam.ty, 0); };
+    var hold = function (id, fn) { var b = document.getElementById(id), t = null; var go = function () { fn(); t = setTimeout(go, 60); };
+      b.addEventListener('pointerdown', function (e) { e.stopPropagation(); go(); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (n) { b.addEventListener(n, function () { clearTimeout(t); }); }); };
+    hold('cL', function () { goal.az -= 6; }); hold('cR', function () { goal.az += 6; });
+    hold('cU', function () { goal.el = Math.min(80, goal.el + 4); }); hold('cD', function () { goal.el = Math.max(2, goal.el - 4); });
+    hold('cI', function () { goal.d = Math.max(0.45, goal.d - 0.06); }); hold('cO', function () { goal.d = Math.min(3, goal.d + 0.06); });
+    fetch('js/ghummayda.js').then(function (r) { return r.text(); }).then(function (src) {
+      var api = new Function('THREE', 'camera', 'renderer', 'scene', src + '\nreturn {init:init,start:start,stop:stop,update:update};').call(obj, THREE, camera, renderer, scene);
+      place(); api.init.call(obj, {}, []); api.start.call(obj);
+      document.getElementById('ld').remove();
+      var last = performance.now();
+      var loop = function (t) { requestAnimationFrame(loop); ['az', 'el', 'd'].forEach(function (k) { cam[k] += (goal[k] - cam[k]) * 0.15; }); place(); api.update.call(obj, { delta: t - last, time_multiplier: 1000 }); last = t; renderer.render(scene, camera); };
+      requestAnimationFrame(loop);
+    }).catch(function (e) { var l = document.getElementById('ld'); if (l) l.textContent = 'تعذّر التحميل: ' + e.message; });
+    addEventListener('resize', function () { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+  }
+  document.getElementById('go3d').onclick = function () { boot(false); };
+  document.getElementById('goCam').onclick = function () {
+    var err = document.getElementById('err');
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { err.textContent = 'الكاميرا غير متاحة في هذا المتصفح، فسنلعب بدونها.'; setTimeout(function () { boot(false); }, 900); return; }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }).then(function (s) {
+      var v = document.getElementById('camv'); v.srcObject = s; v.play().catch(function () {}); boot(true);
+    }).catch(function () { err.textContent = 'لم نتمكّن من فتح الكاميرا، فسنلعب بدونها.'; setTimeout(function () { boot(false); }, 900); });
+  };
+  if (/[?&]play=1/.test(location.search)) boot(false);
+})();
+</script>
+</body></html>
