@@ -78,7 +78,7 @@ const answered=()=>Q.filter(q=>f.querySelector(`input[name=a${q.n}]:checked`)).l
 f.addEventListener("change",e=>{const n=answered();pb.style.width=(n/Q.length*100)+"%";pc.textContent=`أجبت عن ${ar(n)} من ${ar(Q.length)}`;const fs=e.target.closest(".q");if(fs)fs.classList.remove("miss")});
 const paths={low:{t:"المسار الأول: المستوى المنخفض",d:"ستبدأ رحلة «بحجم حبة رمل» لتستكشف المواد بمركبة مجهرية وتصف خصائصها.",c:"#e76f51"},
 mid:{t:"المسار الثاني: المستوى المتوسط",d:"ستصبح مخرجًا لفيلم «الحياة السرّية داخل الكأس»، تصوّر بكاميرا الزمن ما يحدث للمواد في الماء وتقارن بينها.",c:"#b8860b"},
-high:{t:"المسار الثالث: المستوى المرتفع",d:"أحسنت! ستنطلق في مهمة «إنقاذ مختبر أبو فروة» لتتعلم طرق فصل المخاليط.",c:"#1f7a6d"}};
+high:{t:"المسار الثالث: المستوى المرتفع",d:"أحسنت! ستصبح مخترعًا في «آلة فكّ الخلطة»: تفكّ خلطات دكاكين سوق المنامة بعد العاصفة، وتصمّم آلة تفصل كل مكوّن حسب خاصيته.",c:"#1f7a6d"}};
 f.addEventListener("submit",e=>{e.preventDefault();
  const miss=Q.filter(q=>!f.querySelector(`input[name=a${q.n}]:checked`));
  Q.forEach(q=>document.getElementById("q"+q.n).classList.toggle("miss",miss.includes(q)));
