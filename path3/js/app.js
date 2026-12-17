@@ -60,13 +60,20 @@
   function mood(cls, ms = 1400) { const el = $('#pigeon'); el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); }
 
   // ———— فقاعة الحديث (كتابة متتابعة + نطق) ————
-  let typeT = 0, lastSay = '';
+  let typeT = 0, avT = 0, sayTok = 0, lastSay = '';
   function say(html, o = {}) {
-    const b = $('#bubble'); clearInterval(typeT);
+    const b = $('#bubble'); clearInterval(typeT); clearInterval(avT);
     b.classList.toggle('matTalk', !!o.mat);
     const who = o.who ? `<span class="spk">${esc(o.who)}</span>` : '';
     b.innerHTML = who + html; lastSay = b.textContent;
-    const pg = $('#pigeon'); if (!o.mat && !o.who) pg.classList.add('talk');
+    const pg = $('#pigeon'), av = $('#merchAv'); pg.hidden = !!o.char; av.hidden = !o.char;
+    const tok = ++sayTok;
+    if (o.char) {
+      let k = 0, talk = !TEST; const t0 = performance.now();
+      const fr = () => P3.Chars.avatar(av, o.char, o.cmood || 'hope', (performance.now() - t0) / 1000, 84, talk ? 1 + (k++ % 2) * (k % 3 ? 1 : 0) : 0);
+      fr(); if (talk) { avT = setInterval(fr, 130); setTimeout(() => { if (tok !== sayTok) return; clearInterval(avT); talk = false; fr(); }, Math.min(9000, 500 + lastSay.length * 24)); }
+    }
+    if (!o.mat && !o.who) pg.classList.add('talk');
     const nodes = []; const walk = (n) => { for (const ch of n.childNodes) { if (ch.nodeType === 3) { nodes.push([ch, ch.textContent]); ch.textContent = ''; } else walk(ch); } };
     if (!TEST && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       walk(b); let ni = 0, ci = 0;
@@ -155,12 +162,12 @@
   // ════════ ٣) الدكّان ════════
   function openShop(id) {
     const shop = SHOP(id); const rec = shopRec(id); stopStation(); S.phase = 'shop:' + id; save();
-    stage.set(SC.showcase(stage, shop));
-    say(esc(shop.story), { who: shop.who });
-    task(`<h3>${esc(shop.name)}</h3><p>${rec.done ? 'فككتَ هذه الخلطة من قبل. تستطيع أن تجرّب أدوات أخرى لترى ماذا يحدث.' : 'في الجرّة خلطة العاصفة. قبل أن تختار الأداة، تعرّف على المكوّنات.'}</p>
-      <button class="btn gold big wide" type="button" id="toCards">ماذا في الخلطة؟</button>
+    stage.set(SC.showcase(stage, shop, { mood: rec.done ? 'happy' : 'sad' }));
+    say(esc(shop.story), { who: shop.who, char: shop.id, cmood: rec.done ? 'happy' : 'sad' });
+    task(`<h3>${esc(shop.name)}</h3><p>${rec.done ? 'فككتَ هذه الخلطة من قبل. تستطيع أن تجرّب أدوات أخرى لترى ماذا يحدث.' : 'في الجرّة خلطة العاصفة. قبل أن تختار الأداة، افحص كل مكوّن في المختبر.'}</p>
+      <button class="btn gold big wide" type="button" id="toCards">افحص المكوّنات في المختبر</button>
       <button class="btn ghost wide" type="button" id="toStreet"><svg><use href="#i-back"/></svg>عُد إلى الشارع</button>`);
-    $('#toCards').onclick = () => { A.sfx.tap(); cards(shop); };
+    $('#toCards').onclick = () => { A.sfx.tap(); lab(shop); };
     $('#toStreet').onclick = () => { A.sfx.tap(); souq(false); };
   }
   const mixKeys = (shop) => shop.mix.map((m) => m[0]).concat(shop.brine ? ['salt'] : []);
@@ -168,29 +175,44 @@
     const m = D.MATS[k];
     return `<div class="props"><span><i>الحجم</i><em>${esc(m.size)}</em></span><span><i>المغناطيس</i><em class="${m.mag ? 'yes' : ''}">${m.mag ? 'ينجذب' : 'لا ينجذب'}</em></span><span><i>في الماء</i><em class="${m.sol === 'يذوب' ? 'yes' : ''}">${k === 'water' ? 'سائل' : esc(m.sol)}</em></span></div>`;
   }
-  function cards(shop) {
-    const keys = mixKeys(shop); const seen = new Set();
-    say('اضغط كل بطاقة لتسمع المادة تتحدّث عن نفسها. انتبه: في أي خاصية تختلف المكوّنات؟');
-    task(`<h3>بطاقات هوية المكوّنات</h3><div class="cards">${keys.map((k) => `<button class="mcard" type="button" data-k="${k}"><canvas aria-hidden="true"></canvas><b>${esc(MN(k))}</b>${propsHTML(k)}</button>`).join('')}</div>
-      <button class="btn gold big wide" type="button" id="toTools" disabled>إلى جدار الأدوات</button><p class="hint" id="cardHint">افتح البطاقات كلها أولًا.</p>`);
-    $$('.mcard').forEach((b) => {
-      SC.swatch($('canvas', b), b.dataset.k);
-      b.onclick = () => {
-        const k = b.dataset.k; seen.add(k); b.classList.add('seen'); A.ac(); A.sing(k === 'salt' && shop.brine ? 'water' : k, true);
-        say(esc(D.MATS[k].say), { mat: true, who: MN(k) });
-        if (seen.size === keys.length) { $('#toTools').disabled = false; $('#cardHint').textContent = 'أحسنت! كل مادة احتفظت بخصائصها وهي في الخلطة.'; }
-      };
-    });
-    $('#toTools').onclick = () => { A.sfx.tap(); tools(shop); };
+  // مختبر الفحص: يكتشف الطفل بنفسه خصائص كل مكوّن، والخاصية التي تختلف فيها المكوّنات
+  function lab(shop) {
+    const keys = mixKeys(shop); const rec = shopRec(shop.id); rec.lab = rec.lab || {}; stopStation();
+    const T = P3.Lab.TESTS; let busy = false;
+    const sc = P3.Lab.create(stage, keys, { used: rec.lab, onTap: (k) => say(esc(D.MATS[k].say), { mat: true, who: MN(k) }) }); stage.set(sc);
+    const doneN = () => T.filter((x) => rec.lab[x.id] != null).length;
+    if (!doneN()) say(`أعطاك ${esc(P3.Chars.NAMES[shop.id])} عيّنة نقية من كل مكوّن. افحصها بأدوات المختبر الأربع، وابحث: <b>في أي خاصية تختلف المكوّنات؟</b>`);
+    else say('هذه نتائج فحوصك. تستطيع أن تعيد أي فحص، أو تذهب إلى جدار الأدوات.');
+    function render() {
+      const d = doneN();
+      task(`<h3>مختبر الفحص</h3><p class="hint">اضغط فحصًا ليجرّبه المختبر على العيّنات كلها. واضغط أي كأس لتسمع المادة تتحدّث.</p>
+        <div class="labBtns">${T.map((x) => `<button class="labBtn ${rec.lab[x.id] != null ? 'done' : ''}" type="button" data-x="${x.id}"><svg aria-hidden="true"><use href="#l-${x.id}"/></svg><b>${x.name}</b>${rec.lab[x.id] != null ? '<i><svg><use href="#i-check"/></svg></i>' : ''}</button>`).join('')}</div>
+        <div class="labTblW"><table class="labTbl"><thead><tr><th scope="col">الفحص</th>${keys.map((k) => `<th scope="col">${esc(MN(k))}</th>`).join('')}</tr></thead>
+        <tbody>${T.map((x) => `<tr class="${rec.lab[x.id] ? 'diff' : rec.lab[x.id] === false ? 'same' : ''}"><th scope="row">${x.row}${rec.lab[x.id] ? '<em>تختلف هنا</em>' : ''}</th>${keys.map((k) => `<td>${rec.lab[x.id] != null ? esc(P3.Lab.result(x.id, k).txt) : '<span class="q">؟</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+        <button class="btn gold big wide" type="button" id="toTools" ${d < T.length ? 'disabled' : ''}>إلى جدار الأدوات</button>
+        <p class="hint" id="labHint">${d < T.length ? `جرّب الفحوص كلها: ${n2a(d)} من ${n2a(T.length)}.` : 'الصفّ المضيء يدلّك على الخاصية التي تختلف فيها المكوّنات.'}</p>`);
+      $$('.labBtn').forEach((b) => (b.onclick = async () => {
+        if (busy) return; busy = true; A.ac(); A.sfx.tap(); $$('.labBtn').forEach((x) => (x.disabled = true));
+        const x = T.find((q) => q.id === b.dataset.x); say(`فحص ${x.name}: ${x.ask}`, { speak: false });
+        const r = await sc.run(x.id); rec.lab[x.id] = r.diff; save(); busy = false;
+        const list = keys.map((k, i) => `${esc(MN(k))}: ${esc(r.rows[i].txt)}`).join('، ');
+        if (r.diff) { A.sfx.ok(); mood('hop'); say(`<b>وجدتَ اختلافًا في «${x.row}»!</b> ${list}. الخاصية التي تختلف فيها المكوّنات تساعدنا على فصلها.`); }
+        else { mood('sad', 900); say(`لا اختلاف في «${x.row}»: ${list}. هذه الخاصية وحدها لن تفصل هذه الخلطة.`); }
+        if (doneN() === T.length && !rec.labDone) { rec.labDone = true; save(); const rows = T.filter((q) => rec.lab[q.id]).map((q) => '«' + q.row + '»').join(' و'); setTimeout(() => { if (stage.scene === sc) { say(`اكتملت الفحوص! تختلف المكوّنات في ${rows}. والآن إلى جدار الأدوات: اختر الأداة التي تفصل حسب الخاصية المناسبة.`); confetti(30); } }, 2600); }
+        render(); if (doneN() === T.length) reveal('#toTools');
+      }));
+      $('#toTools').onclick = () => { A.sfx.tap(); tools(shop); };
+    }
+    render();
   }
   function tools(shop) {
-    const rec = shopRec(shop.id); stage.set(SC.showcase(stage, shop));
+    const rec = shopRec(shop.id); stage.set(SC.showcase(stage, shop, { mood: rec.done ? 'happy' : 'hope' }));
     say('أيّ أداة تفكّ هذه الخلطة؟ فكّر: ما الخاصية التي تختلف فيها المكوّنات؟ الحجم؟ الانجذاب للمغناطيس؟ الذوبان في الماء؟');
     const chips = mixKeys(shop).map((k) => `<span class="chip">${esc(MN(k))}</span>`).join(' ');
     task(`<h3>جدار الأدوات</h3><div class="row">${chips}</div><div class="tools">${D.TOOL_ORDER.map((t) => toolBtn(t, rec.tools.includes(t) && !rec.done ? 'tried' : '')).join('')}</div>
-      <button class="btn ghost wide" type="button" id="backCards"><svg><use href="#i-back"/></svg>ارجع إلى البطاقات</button>`);
+      <button class="btn ghost wide" type="button" id="backCards"><svg><use href="#i-back"/></svg>ارجع إلى المختبر</button>`);
     $$('.tool').forEach((b) => (b.onclick = () => { A.sfx.tap(); predict(shop, b.dataset.t); }));
-    $('#backCards').onclick = () => cards(shop);
+    $('#backCards').onclick = () => lab(shop);
   }
   function predict(shop, tool) {
     say(`توقّع قبل أن تجرّب: هل سيفكّ <b>${TN(tool)}</b> خلطة «${esc(shop.name)}»؟`);
@@ -202,7 +224,7 @@
     const rec = shopRec(shop.id); if (!rec.done) { rec.tools.push(tool); rec.preds.push(pred); save(); }
     stopStation();
     const ui = {
-      say: (t, o) => say(esc(t), { who: o && o.who === 'shop' ? shop.who : undefined }),
+      say: (t, o) => say(esc(t), o && o.who === 'shop' ? { who: shop.who, char: shop.id, cmood: 'worry' } : {}),
       nudge: () => { say(HOWTO[tool]); mood('hop'); },
       finish: (res) => stationDone(shop, tool, pred, res),
     };
@@ -220,8 +242,12 @@
       window.addEventListener('devicemotion', motionOn); toast('هزّ الجهاز يمينًا ويسارًا!');
     };
     $('#chgTool').onclick = () => { A.sfx.tap(); stopStation(); tools(shop); };
-    hud(`<div class="prog" role="progressbar" aria-label="التقدّم" aria-valuemin="0" aria-valuemax="100"><b></b></div><span class="chip">${esc(shop.name)}</span>`);
-    progT = setInterval(() => { const v = Math.round(Math.max(0, Math.min(1, sc.progress || 0)) * 100); const b = $('#hud .prog b'); if (b) { b.style.width = v + '%'; b.parentElement.setAttribute('aria-valuenow', v); } }, 250);
+    hud(`<div class="prog" role="progressbar" aria-label="التقدّم" aria-valuemin="0" aria-valuemax="100"><b></b></div><span class="chip"><canvas class="hudAv" aria-hidden="true"></canvas>${esc(shop.name)}</span>`);
+    const t0 = performance.now();
+    progT = setInterval(() => {
+      const p = Math.max(0, Math.min(1, sc.progress || 0)), v = Math.round(p * 100); const b = $('#hud .prog b'); if (b) { b.style.width = v + '%'; b.parentElement.setAttribute('aria-valuenow', v); }
+      const av = $('#hud .hudAv'); if (av) P3.Chars.avatar(av, shop.id, p < 0.2 ? 'worry' : p < 0.75 ? 'hope' : 'happy', (performance.now() - t0) / 1000, 40);
+    }, 250);
   }
   function stationDone(shop, tool, pred, res) {
     stopStation();
@@ -235,8 +261,8 @@
     }
     say(esc(res.why), { mat: true, who: MN(shop.id === 'salt' ? 'salt' : shop.out) });
     task(`<h3>لم تنفكّ الخلطة</h3><p class="hint">${pr}</p><p>كل أداة تفصل حسب خاصية واحدة. ${esc(TN(tool))} يفصل حسب <b>${esc(D.TOOLS[tool].uses)}</b>. هل تختلف مكوّنات هذه الخلطة في هذه الخاصية؟</p>
-      <button class="btn gold big wide" type="button" id="other">اختر أداة أخرى</button><button class="btn ghost wide" type="button" id="cardsAgain">انظر إلى بطاقات المكوّنات</button>`);
-    $('#other').onclick = () => { A.sfx.tap(); tools(shop); }; $('#cardsAgain').onclick = () => cards(shop);
+      <button class="btn gold big wide" type="button" id="other">اختر أداة أخرى</button><button class="btn ghost wide" type="button" id="cardsAgain">انظر إلى نتائج المختبر</button>`);
+    $('#other').onclick = () => { A.sfx.tap(); tools(shop); }; $('#cardsAgain').onclick = () => lab(shop);
   }
   function justify(shop, tool, pr) {
     const rec = shopRec(shop.id); let tries = 0;
@@ -260,9 +286,9 @@
     const first = !S.lit[shop.id]; S.lit[shop.id] = true; save(); lanterns(first ? shop.id : null);
     A.sfx.lantern(); setTimeout(() => A.sing(shop.keep, true), 400); confetti(80); mood('hop');
     const pure = { grain: [['lentil', 150]], potter: [['sand', 560]], smith: [['iron', 420]], water: [['water', 420]], salt: [['salt', 300]] }[shop.id];
-    const sc = SC.showcase(stage, { ...shop, mix: pure, brine: 0 });
+    const sc = SC.showcase(stage, { ...shop, mix: pure, brine: 0 }, { mood: 'cheer' });
     sc.label = { grain: 'عدس نظيف', potter: 'رمل ناعم بلا حصى', smith: 'برادة الحديد عادت', water: 'ماء صافٍ للنخل', salt: 'بلّورات الملح عادت' }[shop.id]; stage.set(sc);
-    say(esc(shop.thanks), { who: shop.who });
+    say(esc(shop.thanks), { who: shop.who, char: shop.id, cmood: 'cheer' });
     const n = Object.keys(S.lit).length;
     task(`<h3>أضاء فانوس «${esc(shop.name)}»</h3>
       <div class="vd ok"><span class="sw"><svg><use href="#i-check"/></svg></span><div>فصلنا <b>${esc(PAIR[shop.id])}</b> ${esc(D.TOOLS[tool].verb)}، لأنّ ${esc(shop.reasons.find((r) => r[1])[0])}</div></div>
@@ -317,6 +343,7 @@
     else { A.sfx.no(); mood('sad'); say('الآلة لم تفكّ الخلطة كلها. اسمع ما تقوله المواد نفسها، ثم حسّن آلتك!'); }
     task(`<h3>${r.ok ? 'نجحت الآلة!' : 'ماذا تقول المواد؟'}</h3><div class="verdicts">${items}</div>
       ${r.lost ? `<p class="hint">سقطت ${n2a(r.lost)} حبيبة على الأرض.</p>` : ''}
+      ${M && M.clog ? `<p class="hint">انسدّ أحد الطوابق فامتلأ، فبقيت ${n2a(M.clog)} حبيبة في البرميل لم تنزل.</p>` : ''}
       ${r.ok ? `<button class="btn gold big wide" type="button" id="mOk">${esc(o.okBtn || 'التالي')}</button><button class="btn ghost wide" type="button" id="mAgain"><svg><use href="#i-again"/></svg>جرّب ترتيبًا آخر</button>` : `<button class="btn gold big wide" type="button" id="mAgain"><svg><use href="#i-again"/></svg>حسّن آلتي</button>`}`);
     $('#mAgain').onclick = () => { A.sfx.tap(); M.reset(); M.pick = machineView.sel(); machineView.redraw(); say('عدّل الطوابق، ثم اسحب الذراع من جديد.'); };
     if ($('#mOk')) $('#mOk').onclick = () => o.onOk(r);
@@ -331,13 +358,30 @@
       onRun: (slots) => { S.machine.runs++; S.machine.slots = slots; S.squareSeen = true; },
       onResult: (r) => { if (r.ok && !S.machine.ok) { S.machine.ok = true; S.machine.okRuns = S.machine.runs; } save(); },
       okSay: 'مذهل! خرجت برادة الحديد والحصى والرمل والملح كلٌّ في وعاء وحده. التجّار يصفّقون لك!',
-      okBtn: 'سمِّ آلتك واحصل على براءة الاختراع',
-      onOk: async () => {
-        const v = await modal(`<h2 id="mTitle">سمِّ آلتك!</h2><p>كل اختراع عظيم له اسم. ماذا تسمّي آلتك؟</p><input id="mName" maxlength="28" value="${esc(S.machine.name || 'آلة ' + S.name + ' العجيبة')}"><div class="mbtns"><button class="btn gold" data-m="y">أصدر البراءة</button></div>`);
-        const nm = ($('#mName') && $('#mName').value.trim()) || 'آلة ' + S.name; S.machine.name = nm.slice(0, 28); S.machine.slots = M.slots.slice(); save(); void v; cert();
-      },
+      okBtn: 'إلى احتفال السوق!',
+      onOk: () => festival(),
       back: () => souq(false),
     });
+  }
+  // ════════ احتفال السوق بعد نجاح الآلة ════════
+  const MER_THANKS = {
+    grain: 'بارك الله فيك! سأحكي عن آلتك لكل زبائني.', potter: 'سأصنع جرّة كبيرة وأكتب عليها اسمك!', smith: 'سأصنع من البرادة التي أعدتها مسامير لآلتك!',
+    water: 'ماء صافٍ لنخل البستان كله… شكرًا يا مخترع!', salt: 'عاد ملح البحر بلّورات تلمع. أنت فخر السوق!',
+  };
+  function festival() {
+    stopStation(); S.phase = 'square'; save(); A.sfx.fanfare(); confetti(90);
+    stage.set(SC.festival(stage, { name: S.name, onMer: (id) => say(esc(MER_THANKS[id]), { who: SHOP(id).who, char: id, cmood: 'cheer' }) }));
+    say(`السوق كلّه يحتفل بك يا ${esc(S.name)}! عادت البضائع إلى الدكاكين الخمسة، وصارت الخلطة الكبرى أربعة مكوّنات نقية. اضغط أي تاجر ليشكرك، أو اضغط السماء لتطلق ألعابًا نارية!`);
+    task(`<h3>احتفال السوق!</h3><p>آلتك فصلت كل مكوّن بخاصيته: <b>الانجذاب للمغناطيس</b>، ثم <b>الحجم</b>، ثم <b>عدم الذوبان</b>، ثم <b>التبخّر</b>.</p>
+      <button class="btn gold big wide" type="button" id="toName"><svg><use href="#i-scroll"/></svg>سمِّ آلتك واحصل على براءة الاختراع</button>
+      <button class="btn ghost wide" type="button" id="festBack"><svg><use href="#i-back"/></svg>شارع السوق</button>`);
+    $('#festBack').onclick = () => souq(false);
+    $('#toName').onclick = async () => {
+      {
+        const v = await modal(`<h2 id="mTitle">سمِّ آلتك!</h2><p>كل اختراع عظيم له اسم. ماذا تسمّي آلتك؟</p><input id="mName" maxlength="28" value="${esc(S.machine.name || 'آلة ' + S.name + ' العجيبة')}"><div class="mbtns"><button class="btn gold" data-m="y">أصدر البراءة</button></div>`);
+        const nm = ($('#mName') && $('#mName').value.trim()) || 'آلة ' + S.name; S.machine.name = nm.slice(0, 28); S.machine.slots = M.slots.slice(); save(); void v; cert();
+      }
+    };
   }
 
   // ════════ ٥) براءة الاختراع ════════
@@ -392,12 +436,15 @@
   // ════════ ٦) رسائل الحمام الزاجل (التقييم) ════════
   function letters() {
     show('scrLetters'); stopStation(); stage.set(null); A.music(true); S.phase = 'letters'; save();
-    $('#lPigeon').innerHTML = pigeonSVG(); letter(S.letters.length);
+    $('#lPigeon').innerHTML = pigeonSVG();
+    bmap = bmap || P3.Bahrain.create($('#lMap')); const pins = {}; S.letters.forEach((r, k) => { if (r) pins[D.LETTERS[k].from] = r.ok ? 'ok' : 'no'; }); bmap.setPins(pins);
+    letter(S.letters.length);
   }
+  let bmap = null;
   function seals(i) { $('#seals').innerHTML = D.LETTERS.map((L, k) => { const r = S.letters[k]; return `<span class="seal ${r ? (r.ok ? 'ok' : 'no') : k === i ? 'now' : ''}" aria-label="الرسالة ${n2a(k + 1)}">${r ? (r.ok ? '✓' : '✗') : n2a(k + 1)}</span>`; }).join(''); }
   function letter(i) {
     if (i >= D.LETTERS.length) { results(); return; }
-    const L = D.LETTERS[i]; seals(i); const lp = $('#lPigeon'); lp.classList.remove('arrive'); void lp.offsetWidth; lp.classList.add('arrive'); $('.pg', lp) && $('.pg', lp).parentElement.classList.add('fly'); A.sfx.flutter(); setTimeout(() => { lp.classList.remove('fly'); A.sfx.paper(); }, 1100);
+    const L = D.LETTERS[i]; seals(i); if (bmap && !S.letters[i]) bmap.arrive(L.from); if (i) { const sl = $('#scrLetters'); if (sl) sl.scrollTo({ top: 0, behavior: TEST ? 'auto' : 'smooth' }); } const lp = $('#lPigeon'); lp.classList.remove('arrive'); void lp.offsetWidth; lp.classList.add('arrive'); $('.pg', lp) && $('.pg', lp).parentElement.classList.add('fly'); A.sfx.flutter(); setTimeout(() => { lp.classList.remove('fly'); A.sfx.paper(); }, 1100);
     const el = $('#letter'); el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
     el.innerHTML = `<div class="from">من ${esc(L.from)} إلى المخترع ${esc(S.name)}</div><div class="body"><div class="txt">${esc(L.text)}</div><canvas aria-label="صورة الخلطة"></canvas></div>
       <h4>١) أيّ أداة تفكّ هذه الخلطة؟</h4><div class="tools">${D.TOOL_ORDER.map((t) => toolBtn(t)).join('')}</div><div id="lStep2"></div>`;
@@ -415,7 +462,7 @@
         S.letters[i] = { tool, toolOk: tOk, reasonOk: rOk, ok, want: L.tool }; save();
         rb.classList.add(rOk ? 'yes' : 'no'); if (!rOk) $$('#lStep2 .reason').forEach((x) => { if (opts[+x.dataset.k][1]) x.classList.add('yes'); });
         $$('#letter .tool').forEach((x) => { if (x.dataset.t === L.tool) x.classList.add('sel'); });
-        A.sfx[ok ? 'ok' : 'no'](); A.sfx.stamp(); if (ok) confetti(40);
+        A.sfx[ok ? 'ok' : 'no'](); A.sfx.stamp(); if (ok) confetti(40); if (bmap) setTimeout(() => bmap.reply(L.from, ok), 500);
         const right = L.reasons.find((r) => r[1])[0];
         const fb = ok ? `<b>أُرسل الردّ!</b> ${esc(TN(L.tool))} هي الأداة المناسبة، لأنّ ${esc(right)}` : `${tOk ? 'الأداة صحيحة' : `الأداة المناسبة هي <b>${esc(TN(L.tool))}</b>`}${rOk ? '، وسببك صحيح.' : '.'} ${rOk ? '' : 'السبب: ' + esc(right)}`;
         const st = document.createElement('div'); st.className = 'stamp ' + (ok ? 'ok' : 'no'); st.textContent = ok ? 'أُرسل' : 'راجِع'; el.appendChild(st);
@@ -586,8 +633,8 @@
   window.__p3 = {
     get S() { return S; }, set S(v) { S = v; }, stage, get M() { return M; },
     start(name = 'تجربة') { S = fresh(name); S.stormSeen = true; save(); },
-    storm, souq, openShop: (id) => openShop(id), cards: (id) => cards(SHOP(id)), tools: (id) => tools(SHOP(id)), station: (id, t) => station(SHOP(id), t, true), justify: (id, t) => justify(SHOP(id), t, ''), thanks: (id, t) => thanks(SHOP(id), t),
-    square, cert, letters, letter, results, homeLab, homeMachine, teacher,
+    storm, souq, openShop: (id) => openShop(id), cards: (id) => lab(SHOP(id)), lab: (id) => lab(SHOP(id)), tools: (id) => tools(SHOP(id)), station: (id, t) => station(SHOP(id), t, true), justify: (id, t) => justify(SHOP(id), t, ''), thanks: (id, t) => thanks(SHOP(id), t),
+    square, cert, letters, letter, results, homeLab, homeMachine, teacher, festival,
     litAll() { D.SHOPS.forEach((s) => { S.lit[s.id] = true; const r = shopRec(s.id); r.done = true; r.tools = [s.tool]; r.firstTool = true; r.reasonFirst = true; }); save(); lanterns(); },
   };
 })();

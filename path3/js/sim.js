@@ -220,7 +220,7 @@ window.P3 = window.P3 || {};
               if (dy < -1.5 && Math.abs(dx) < 4) this.above[i] = 1; else if (dy > 1.5 && Math.abs(dx) < 4) this.above[j] = 1;
               // انتشار المادة الذائبة في الماء
               const a = (ls[j] - ls[i]) * 0.04, b = (lu[j] - lu[i]) * 0.04; ls[i] += a; ls[j] -= a; lu[i] += b; lu[j] -= b;
-            } else if (liqI && dy < -1) this.above[i] = 1; else if (liqJ && dy > 1) this.above[j] = 1;
+            } else if (liqI && dy < -1) { if (!this.above[i]) this.above[i] = 2; } else if (liqJ && dy > 1) { if (!this.above[j]) this.above[j] = 2; } // 2 = تغطّيه حبيبات صلبة فقط: يتبخّر أبطأ
             if (d2 >= rr * rr || d2 < 1e-8) continue;
             // سلسلة المغناطيس: حبيبة مغناطيسية تلمس حبيبة معلّقة تلتصق بها
             const hi = held[i], hj = held[j];
@@ -338,9 +338,9 @@ window.P3 = window.P3 || {};
         if (ht.level <= 0) continue;
         const p = ht.level * dt * 1.6 * this.evapRate;
         for (let i = 0; i < this.n; i++) {
-          if (!alive[i] || mat[i] !== WATER || this.above[i]) continue;
+          if (!alive[i] || mat[i] !== WATER || this.above[i] === 1) continue;
           if (x[i] < ht.x0 || x[i] > ht.x1 || y[i] < ht.y0 || y[i] > ht.y1) continue;
-          if (Math.random() < p) this.evaporate(i);
+          if (Math.random() < (this.above[i] ? p * 0.4 : p)) this.evaporate(i);
         }
       }
       // البخار

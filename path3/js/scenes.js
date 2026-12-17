@@ -17,7 +17,7 @@ window.P3 = window.P3 || {};
 
   function cachedBg(stage, id, W, H) {
     let bg = null, k0 = 0;
-    return (c) => { const k = stage.s * stage.dpr; if (!bg || Math.abs(k - k0) > 0.05) { bg = Art.background(id, W, H, k); k0 = k; } c.drawImage(bg, 0, 0, W, H); };
+    return (c) => { const k = stage.s * stage.dpr; if (!(k > 0)) return; if (!bg || Math.abs(k - k0) > 0.05) { bg = Art.background(id, W, H, k); k0 = k; } c.drawImage(bg, 0, 0, W, H); };
   }
 
   // ════════ عاصفة الشمال ════════
@@ -60,6 +60,8 @@ window.P3 = window.P3 || {};
       const dusk = clamp(1 - t / 4, 0, 1) * 0.5, dust = clamp((t - 3.4) / 1.4, 0, 1) * clamp((13.6 - t) / 2.6, 0, 1), dawn = clamp((t - 11.6) / 2.4, 0, 1);
       if (dusk > 0) { c.fillStyle = Art.lg(c, 0, 0, 0, H, [[0, `rgba(255,140,60,${dusk})`], [0.7, `rgba(255,190,120,${dusk * 0.4})`], [1, 'rgba(0,0,0,0)']]); c.fillRect(0, 0, W, H); }
       if (dawn > 0) { c.fillStyle = Art.lg(c, 0, 0, 0, H, [[0, `rgba(255,190,160,${dawn * 0.55})`], [0.6, `rgba(255,225,190,${dawn * 0.35})`], [1, `rgba(255,240,220,${dawn * 0.15})`]]); c.fillRect(0, 0, W, H); }
+      // التجّار خلف طاولاتهم: فرحون، ثم مذهولون من الريح، ثم حزانى في الصباح
+      if (P3.Chars) stalls.forEach((s, k) => { const m = t < 3.7 ? 'happy' : t < 11.4 ? 'shock' : t < 15.2 ? 'sad' : 'hope'; P3.Chars.draw(c, ids[k], s.x, H + 4, 0.78, m, t + k * 0.7, { prop: false }); });
       // الطاولات
       stalls.forEach((s, k) => { c.fillStyle = '#5a3a22'; c.fillRect(s.x - 70, s.y, 140, 10); c.fillStyle = '#3e2716'; c.fillRect(s.x - 62, s.y + 10, 8, H - s.y); c.fillRect(s.x + 54, s.y + 10, 8, H - s.y); });
       // الفوانيس تتأرجح وتنطفئ
@@ -143,7 +145,7 @@ window.P3 = window.P3 || {};
       g.fillStyle = '#f6ecd6'; g.font = '700 20px "Readex Pro", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(shop.name, x, top + 39); g.textBaseline = 'alphabetic';
     }
     sc.draw = (c) => {
-      const k = stage.s * stage.dpr;
+      const k = stage.s * stage.dpr; if (!(k > 0) || !(W > 0)) return;
       if (!layer || Math.abs(k - lk) > 0.05) { lk = k; layer = document.createElement('canvas'); layer.width = Math.round(W * k); layer.height = Math.round(H * k); const g = layer.getContext('2d'); g.scale(k, k); paintStatic(g); }
       c.drawImage(layer, 0, 0, W, H);
       const t = sc.t;
@@ -167,6 +169,8 @@ window.P3 = window.P3 || {};
           c.strokeStyle = '#2a2236'; c.lineWidth = 2; c.beginPath(); c.moveTo(lx, top + 62); c.lineTo(lx, ly - 22); c.stroke();
           if (lit) Art.lanternGlow(c, lx, ly, 70 + Math.sin(t * 9 + i) * 4, 0.45);
           Art.lantern(c, lx, ly, 0.75, lit);
+          // التاجر في باب دكّانه: حزين حتى يُضاء فانوسه
+          if (P3.Chars) P3.Chars.draw(c, id, x, base - 3, 0.6, lit ? (sc.hover === i ? 'cheer' : 'happy') : (sc.hover === i ? 'hope' : 'sad'), t, { prop: id === 'water' });
           // بضاعة عند الباب
           const goods = SHOP_GOODS[id];
           if (id === 'water') { c.fillStyle = 'rgba(64,156,226,.6)'; c.fillRect(x - 84, base - 34, 38, 32); Art.jar(c, x - 86, base - 52, 42, 50, null, 0); }
@@ -186,7 +190,7 @@ window.P3 = window.P3 || {};
   }
 
   // ════════ طاولة الدكّان: جرّة الخلطة ════════
-  function showcase(stage, shop) {
+  function showcase(stage, shop, so = {}) {
     const tall = souqMode(stage) === 'tall';
     const cw = tall ? 520 : 900, ch = tall ? 620 : 640; const { W, H } = stage.fit(cw, ch); const ox = (W - cw) / 2, oy = (H - ch) / 2;
     const sim = new P3.Sim(W, H); sim.vmax = 400;
@@ -194,9 +198,13 @@ window.P3 = window.P3 || {};
     const jw = 190, jh = 270, jx = ox + cw / 2 - jw / 2, jy = oy + (tall ? 230 : 270), ty = jy + jh;
     sim.body({ segs: [[jx, jy, jx, ty], [jx, ty, jx + jw, ty], [jx + jw, ty, jx + jw, jy]] });
     P3.Station.packMix(sim, shop.mix, (shop.zoom || 1) * 0.9, shop.brine, jx + 5, jy + 10, jx + jw - 5, ty - 4);
-    sc.update = (dt) => { sc.t += dt; sim.step(dt); };
+    // التاجر بجانب جرّته، ومشاعره تتغيّر مع الحكاية
+    const mer = so.mood && P3.Chars && P3.Chars.LOOK[shop.id] ? { id: shop.id, mood: so.mood, x: jx + jw + (tall ? 92 : 165), y: ty + 34, s: tall ? (shop.id === 'water' ? 0.66 : 0.78) : 1.12, hop: 0 } : null;
+    sc.mer = mer;
+    sc.update = (dt) => { sc.t += dt; sim.step(dt); if (mer && mer.hop > 0) mer.hop -= dt; };
     sc.draw = (c) => {
       bg(c);
+      if (mer) { Art.lanternGlow(c, mer.x, mer.y - 120 * mer.s, 150 * mer.s, mer.mood === 'cheer' ? 0.45 : 0.18); P3.Chars.draw(c, mer.id, mer.x, mer.y, mer.s, mer.hop > 0 ? 'happy' : mer.mood, sc.t); }
       c.fillStyle = Art.lg(c, 0, ty, 0, ty + 40, [[0, '#7a4a26'], [1, '#4e2e16']]); c.fillRect(0, ty + 2, W, 30); c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(0, ty + 32, W, 8);
       c.fillStyle = 'rgba(220,240,255,.12)'; c.fillRect(jx, jy, jw, jh);
       Draw.particles(c, sim, {});
@@ -206,6 +214,8 @@ window.P3 = window.P3 || {};
       c.fillStyle = '#f6ecd6'; c.font = '700 28px "Readex Pro", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(shop.name, W / 2, oy + 58); c.textBaseline = 'alphabetic';
       if (sc.label) { c.fillStyle = 'rgba(8,10,24,.75)'; Art.rr(c, W / 2 - 160, ty + 46, 320, 40, 12); c.fill(); c.fillStyle = '#ffd98a'; c.font = '600 19px "Readex Pro", sans-serif'; c.textAlign = 'center'; c.fillText(sc.label, W / 2, ty + 73); }
     };
+    // لمس التاجر: يقفز فرحًا ويحيّيك
+    sc.down = (p) => { if (mer && Math.abs(p.x - mer.x) < 60 * mer.s && p.y < mer.y && p.y > mer.y - 210 * mer.s) { mer.hop = 1.2; P3.A.sfx.tap(); so.onMer && so.onMer(); } };
     return sc;
   }
 
@@ -262,5 +272,84 @@ window.P3 = window.P3 || {};
     return { stop() { on = false; } };
   }
 
-  P3.Scenes = { storm, souq, souqMode, showcase, portrait, swatch, poster, piece };
+
+  // ════════ مهرجان السوق: ألعاب نارية والتجّار يهتفون حول الجرار الأربع ════════
+  function festival(stage, o) {
+    const tall = souqMode(stage) === 'tall';
+    const cw = tall ? 560 : 1100, ch = tall ? 760 : 680; const { W, H } = stage.fit(cw, ch); const ox = (W - cw) / 2, oy = (H - ch) / 2;
+    const sc = { W, H, t: 0, letterbox: '#070a1a' }; const bg = cachedBg(stage, 'square', W, H);
+    const floor = oy + ch - (tall ? 40 : 46);
+    const ids = ['grain', 'potter', 'smith', 'water', 'salt'];
+    const ms = tall ? 0.62 : 0.92;
+    const mers = ids.map((id, k) => {
+      if (tall) { const row = k < 3 ? 0 : 1; const x = ox + (row === 0 ? cw * (0.82 - k * 0.32) : cw * (0.66 - (k - 3) * 0.32)); return { id, x, y: row === 0 ? floor - 6 : floor - 6, s: ms, hop: 0, row }; }
+      return { id, x: ox + cw * (0.92 - k * 0.21) - (k > 1 ? cw * 0.0 : 0), y: floor, s: ms, hop: 0 };
+    });
+    if (!tall) { mers[0].x = ox + cw * 0.93; mers[1].x = ox + cw * 0.82; mers[2].x = ox + cw * 0.2; mers[3].x = ox + cw * 0.09; mers[4].x = ox + cw * 0.715; }
+    else { mers.forEach((m, k) => { m.x = ox + cw * [0.86, 0.62, 0.38, 0.14, 0.5][k]; m.y = k === 4 ? floor - 4 : floor - 4; }); }
+    // الجرار الأربع على المنصّة
+    const jars = [['iron', 'برادة الحديد'], ['gravel', 'الحصى'], ['sand', 'الرمل'], ['salt', 'الملح']];
+    const jw = tall ? 70 : 76, jh = tall ? 86 : 100, podW = jars.length * (jw + (tall ? 18 : 12)) + 20, podX = W / 2 - podW / 2, podY = tall ? floor - 250 : floor - 50;
+    const R = Art.seeded(99);
+    const jarGrains = jars.map(([key], i) => { const x0 = podX + 20 + i * (jw + (tall ? 18 : 12)), arr = []; const r = key === 'gravel' ? MAT.gravel.r * 1.1 : Math.max(2.6, MAT[key].r * 2.1); for (let y = podY - 8 - r; y > podY - jh * 0.75; y -= r * 1.6) for (let x = x0 + 6 + r; x < x0 + jw - 6 - r; x += r * 2.05) arr.push([x + (R() - 0.5) * r * 0.4, y, r, R() * TAU]); return { x0, arr, key }; });
+    const rockets = [], sparks = [];
+    let nextR = 0.3;
+    function launch() {
+      const x = ox + cw * (0.12 + R() * 0.76); const col = ['#ffd166', '#ff6b9a', '#7ee0d2', '#a78bfa', '#ff9f43', '#7cc6ff'][(R() * 6) | 0];
+      rockets.push({ x, y: H + 10, vx: (R() - 0.5) * 40, vy: -(H * 0.95 + R() * H * 0.35), col, life: 0.9 + R() * 0.35 });
+      P3.A.tone(500 + R() * 300, 0, 0.5, { vol: 0.02, f2: 1400, type: 'sine' });
+    }
+    function boom(r) {
+      const n = 46 + ((R() * 30) | 0), sp = 140 + R() * 120, ring = R() < 0.4;
+      for (let k = 0; k < n; k++) { const a = (k / n) * TAU + R() * 0.1, v = ring ? sp : sp * (0.35 + R() * 0.75); sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, col: R() < 0.2 ? '#fff' : r.col, life: 1.2 + R() * 0.8, t: 0 }); }
+      P3.A.noise(0, 0.6, { vol: 0.16, f: 500, f2: 90, q: 0.6, ft: 'lowpass' }); P3.A.noise(0.05, 0.5, { vol: 0.03, f: 5000, q: 0.6, ft: 'highpass' });
+    }
+    sc.update = (dt) => {
+      sc.t += dt; nextR -= dt; if (nextR <= 0) { launch(); if (R() < 0.35) launch(); nextR = 0.55 + R() * 0.7; }
+      for (const r of rockets) { r.x += r.vx * dt; r.y += r.vy * dt; r.vy += 520 * dt; r.life -= dt; if (r.life <= 0 && !r.done) { r.done = true; boom(r); } }
+      for (let i = rockets.length - 1; i >= 0; i--) if (rockets[i].done) rockets.splice(i, 1);
+      for (const p of sparks) { p.t += dt; p.vx *= 1 - 1.4 * dt; p.vy = p.vy * (1 - 1.4 * dt) + 90 * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
+      for (let i = sparks.length - 1; i >= 0; i--) if (sparks[i].t > sparks[i].life) sparks.splice(i, 1);
+      for (const m of mers) if (m.hop > 0) m.hop -= dt;
+    };
+    sc.draw = (c) => {
+      const t = sc.t; bg(c);
+      c.fillStyle = 'rgba(8,10,40,.55)'; c.fillRect(0, 0, W, H);
+      // الألعاب النارية
+      c.globalCompositeOperation = 'lighter';
+      for (const r of rockets) { c.fillStyle = r.col; c.beginPath(); c.arc(r.x, r.y, 2.6, 0, TAU); c.fill(); c.fillStyle = 'rgba(255,220,160,.35)'; c.beginPath(); c.arc(r.x - r.vx * 0.03, r.y - r.vy * 0.03, 1.8, 0, TAU); c.fill(); }
+      for (const p of sparks) { const a = Math.max(0, 1 - p.t / p.life); c.fillStyle = p.col; c.globalAlpha = a; c.beginPath(); c.arc(p.x, p.y, 2.2 * (0.6 + a * 0.6), 0, TAU); c.fill(); }
+      c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+      // حبل الأعلام والفوانيس
+      const sag = (x) => oy + 26 + Math.sin(((x - ox) / cw) * Math.PI) * 34;
+      c.strokeStyle = '#2a2236'; c.lineWidth = 2; c.beginPath(); for (let x = ox; x <= ox + cw; x += 10) x === ox ? c.moveTo(x, sag(x)) : c.lineTo(x, sag(x)); c.stroke();
+      const cols = ['#e63946', '#ffd166', '#2a9d8f', '#f4a261', '#a78bfa'];
+      for (let k = 0, x = ox + 20; x < ox + cw - 10; x += 34, k++) { const y = sag(x); if (k % 4 === 2) { Art.lanternGlow(c, x, y + 26, 40, 0.5); Art.lantern(c, x, y + 26, 0.45, true); } else { c.fillStyle = cols[k % cols.length]; c.beginPath(); c.moveTo(x - 10, y); c.lineTo(x + 10, y); c.lineTo(x, y + 20 + Math.sin(t * 4 + k) * 2); c.closePath(); c.fill(); } }
+      // اللافتة
+      c.save(); c.textAlign = 'center'; c.textBaseline = 'middle';
+      const by = oy + (tall ? 150 : 140), bwid = tall ? 500 : 640, sc1 = 1 + Math.sin(t * 2.4) * 0.025;
+      c.translate(W / 2, by); c.scale(sc1, sc1);
+      c.fillStyle = '#7a1f2a'; Art.rr(c, -bwid / 2, -46, bwid, 92, 20); c.fill(); c.strokeStyle = '#ffd166'; c.lineWidth = 4; c.stroke();
+      c.fillStyle = '#ffd166'; c.shadowColor = 'rgba(255,209,102,.8)'; c.shadowBlur = 18; c.font = `400 ${tall ? 40 : 52}px Lalezar, sans-serif`;
+      const txt = tall ? `عاش المخترع ${o.name || ''}!` : `السوق يحتفل بالمخترع ${o.name || ''}!`; const tw = c.measureText(txt).width; if (tw > bwid - 40) { const k = (bwid - 40) / tw; c.scale(k, k); } c.fillText(txt, 0, 2); c.restore();
+      // المنصّة والجرار
+      c.fillStyle = Art.lg(c, 0, podY, 0, podY + 40, [[0, '#8a5a30'], [1, '#5a3618']]); Art.rr(c, podX, podY, podW, 34, 10); c.fill();
+      Art.lanternGlow(c, W / 2, podY - jh / 2, podW * 0.7, 0.3 + Math.sin(t * 3) * 0.05);
+      jarGrains.forEach((J, i) => {
+        if (J.key === 'salt') { /* بلّورات الملح */ }
+        for (const g of J.arr) piece(c, J.key, g[0], g[1], g[2], g[3]);
+        Art.jar(c, J.x0, podY - jh, jw, jh, null, 0.6 + Math.sin(t * 3 + i) * 0.3);
+        c.fillStyle = '#f6ecd6'; Art.rr(c, J.x0 + jw / 2 - 40, podY + 6, 80, 22, 7); c.fill(); c.fillStyle = '#3b2a1d'; c.font = `700 ${tall ? 12 : 13}px "Readex Pro", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(jars[i][1], J.x0 + jw / 2, podY + 17); c.textBaseline = 'alphabetic';
+      });
+      // التجّار يهتفون
+      for (const m of mers) P3.Chars.draw(c, m.id, m.x, m.y, m.s, m.hop > 0 ? 'happy' : 'cheer', t + m.x * 0.01, { prop: m.id === 'water' });
+    };
+    const hit = (p) => mers.find((m) => Math.abs(p.x - m.x) < 55 * m.s && p.y < m.y && p.y > m.y - 220 * m.s);
+    sc.down = (p) => { const m = hit(p); if (m) { m.hop = 1.4; P3.A.sfx.tap(); o.onMer && o.onMer(m.id); } else { launch(); } };
+    sc.move = (p) => { stage.cv.style.cursor = hit(p) ? 'pointer' : ''; };
+    sc.dispose = () => { stage.cv.style.cursor = ''; };
+    return sc;
+  }
+
+  P3.Scenes = { storm, souq, souqMode, showcase, portrait, swatch, poster, piece, festival };
 })(window.P3);

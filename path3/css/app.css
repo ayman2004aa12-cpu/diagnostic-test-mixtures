@@ -75,6 +75,9 @@ main { flex: 1; position: relative; min-height: 0; }
 #stage { display: block; width: 100%; height: 100%; touch-action: none; }
 .who { display: flex; gap: 10px; align-items: flex-start; }
 #pigeon { flex: none; width: 92px; height: 84px; }
+#merchAv { flex: none; width: 84px; height: 84px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #ffe9b8, #e7b866 70%, #b9852f); box-shadow: 0 0 0 3px #6b4310, 0 6px 14px rgba(0,0,0,.35); animation: avIn .35s ease-out; }
+#merchAv[hidden], #pigeon[hidden] { display: none; }
+@keyframes avIn { from { transform: scale(.6) rotate(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
 .bubbleWrap { flex: 1; position: relative; min-width: 0; }
 #bubble { position: relative; min-height: 64px; padding: 12px 14px; border-radius: 18px; background: var(--paper); color: var(--ink); font-size: 17px; line-height: 1.75; box-shadow: 0 6px 18px rgba(0, 0, 0, .3); }
 #bubble::before { content: ''; position: absolute; top: 22px; right: -9px; border: 10px solid transparent; border-left-color: var(--paper); border-right: 0; }
@@ -252,6 +255,7 @@ main { flex: 1; position: relative; min-height: 0; }
   #panel { width: 100%; flex: 0 1 auto; max-height: 46%; border-left: 0; border-top: 1px solid var(--line); padding: 10px 12px; gap: 8px; }
   #stageWrap { flex: 1 1 54%; }
   #pigeon { width: 66px; height: 60px; }
+  #merchAv { width: 60px; height: 60px; }
   #bubble { font-size: 16px; padding: 9px 12px; min-height: 48px; }
   .cards { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); }
   .tools { grid-template-columns: repeat(5, 1fr); gap: 6px; }
@@ -273,3 +277,29 @@ main { flex: 1; position: relative; min-height: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+#hud .chip { display: inline-flex; align-items: center; gap: 6px; }
+.hudAv { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #ffe9b8, #e7b866 70%, #b9852f); margin: -6px 0 -6px -2px; }
+/* مختبر الفحص */
+.labBtns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 8px 0 12px; }
+.labBtn { position: relative; display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 14px; border: 2px solid rgba(255,209,102,.55); background: linear-gradient(180deg, #3a2f52, #2a2340); color: #fff6df; font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; text-align: right; transition: transform .15s, box-shadow .15s; }
+.labBtn svg { flex: none; width: 40px; height: 40px; }
+.labBtn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(255,200,80,.25); }
+.labBtn:disabled { opacity: .55; cursor: default; }
+.labBtn.done { border-color: #2a9d8f; background: linear-gradient(180deg, #24463f, #1c332f); }
+.labBtn i { position: absolute; top: -7px; left: -7px; width: 22px; height: 22px; border-radius: 50%; background: #2a9d8f; color: #fff; display: grid; place-items: center; }
+.labBtn i svg { width: 14px; height: 14px; }
+.labTblW { overflow-x: auto; margin-bottom: 10px; }
+.labTbl { width: 100%; border-collapse: separate; border-spacing: 3px; font-size: 14px; }
+.labTbl th, .labTbl td { padding: 6px 6px; border-radius: 8px; background: rgba(255,255,255,.06); text-align: center; line-height: 1.45; }
+.labTbl thead th { background: rgba(255,209,102,.18); color: #ffd98a; }
+.labTbl tbody th { text-align: right; white-space: nowrap; color: #f6ecd6; }
+.labTbl tbody th em { display: block; font-style: normal; font-size: 11px; color: #3b2a1d; background: #ffd166; border-radius: 6px; padding: 0 5px; margin-top: 2px; width: max-content; }
+.labTbl tr.diff td, .labTbl tr.diff th { background: rgba(255,209,102,.22); box-shadow: inset 0 0 0 1.5px rgba(255,209,102,.7); animation: rowGlow 1.2s ease-out; }
+.labTbl tr.same td { color: rgba(246,236,214,.7); }
+.labTbl .q { color: rgba(255,255,255,.35); font-weight: 700; }
+@keyframes rowGlow { from { box-shadow: inset 0 0 0 1.5px rgba(255,209,102,.7), 0 0 18px rgba(255,209,102,.8); } }
+@media (max-width: 760px) { .labBtn { font-size: 14px; padding: 7px 8px; } .labBtn svg { width: 32px; height: 32px; } .labTbl { font-size: 13px; } }
+/* خريطة البحرين في الرسائل */
+.mapBox { max-width: 640px; margin: 12px auto 0; padding: 6px; border-radius: 22px; background: linear-gradient(#8a5a16, #5a3a10); box-shadow: 0 10px 26px rgba(0,0,0,.4); }
+#lMap { display: block; width: 100%; aspect-ratio: 2 / 1; border-radius: 16px; }
+@media (max-width: 760px) { #lMap { aspect-ratio: 4 / 3; } .mapBox { padding: 4px; border-radius: 16px; } }

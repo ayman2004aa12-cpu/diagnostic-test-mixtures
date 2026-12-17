@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Lalezar&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=2">
+<link rel="stylesheet" href="css/app.css?v=3">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -45,6 +45,12 @@
  <symbol id="t-filter" viewBox="0 0 64 64"><path d="M6 10h52L36 34v18h-8V34z" fill="rgba(210,235,255,.45)" stroke="#5b7f9c" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 13h40L32 33z" fill="#fbf6ea" stroke="#b9a98a" stroke-width="1.4"/><circle cx="26" cy="20" r="2" fill="#d5ae6d"/><circle cx="31" cy="23" r="2" fill="#c89d5d"/><circle cx="36" cy="19" r="2" fill="#d5ae6d"/><path d="M32 54c-2 3-2 5 0 6 2-1 2-3 0-6z" fill="#409ce2"/></symbol>
  <symbol id="t-evap" viewBox="0 0 64 64"><circle cx="32" cy="18" r="9" fill="#ffc44d" stroke="#d98a12" stroke-width="2"/><path d="M32 3v4M32 29v4M17 18h4M43 18h4M21.5 7.5l2.8 2.8M39.7 25.7l2.8 2.8M21.5 28.5l2.8-2.8M39.7 10.3l2.8-2.8" stroke="#d98a12" stroke-width="2.2" stroke-linecap="round"/><path d="M8 44h48l-5 14H13z" fill="#8a6a4a" stroke="#4e3826" stroke-width="2.2" stroke-linejoin="round"/><path d="M18 44l3-4 3 4 3-5 3 5 4-4 3 4 3-5 3 5" fill="#fff" stroke="#9cc7e4" stroke-width="1.2"/><path d="M22 38c-2-3 2-4 0-7M42 38c-2-3 2-4 0-7" fill="none" stroke="#9db8cc" stroke-width="2" stroke-linecap="round"/></symbol>
  <symbol id="t-none" viewBox="0 0 64 64"><rect x="12" y="12" width="40" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="6 5"/><path d="M24 24l16 16M40 24L24 40" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+
+ <!-- فحوص المختبر -->
+ <symbol id="l-lens" viewBox="0 0 64 64"><path d="M40 40l16 16" stroke="#6b4322" stroke-width="9" stroke-linecap="round"/><path d="M40 40l16 16" stroke="#b07a44" stroke-width="5" stroke-linecap="round"/><circle cx="26" cy="26" r="18" fill="rgba(190,230,255,.55)" stroke="#d9a640" stroke-width="6"/><circle cx="22" cy="28" r="3.4" fill="#e08a3c"/><circle cx="30" cy="22" r="2.6" fill="#8b867e"/><circle cx="29" cy="31" r="2" fill="#d5ae6d"/><path d="M15 19a12 12 0 0 1 8-6" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/></symbol>
+ <symbol id="l-magnet" viewBox="0 0 64 64"><path d="M14 26a18 18 0 0 1 36 0v18H40V26a8 8 0 0 0-16 0v18H14z" fill="#d6322e" stroke="#7c1512" stroke-width="2.4" stroke-linejoin="round"/><rect x="14" y="40" width="10" height="8" fill="#dfe4ea" stroke="#5b6470" stroke-width="2"/><rect x="40" y="40" width="10" height="8" fill="#dfe4ea" stroke="#5b6470" stroke-width="2"/><circle cx="19" cy="55" r="2.2" fill="#3a4048"/><circle cx="45" cy="56" r="2.2" fill="#3a4048"/><circle cx="32" cy="58" r="1.8" fill="#3a4048"/></symbol>
+ <symbol id="l-water" viewBox="0 0 64 64"><path d="M14 14h36l-4 42a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4z" fill="rgba(220,240,255,.35)" stroke="#5b7f9c" stroke-width="2.6" stroke-linejoin="round"/><path d="M17 30h30l-2.6 26a3 3 0 0 1-3 3H22.6a3 3 0 0 1-3-3z" fill="#4aa3e6"/><circle cx="26" cy="42" r="2.4" fill="#fff" opacity=".8"/><circle cx="36" cy="48" r="1.8" fill="#fff" opacity=".8"/><path d="M32 4c4 6 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6 6-12z" fill="#7cc6ff" stroke="#2f7fc0" stroke-width="2"/></symbol>
+ <symbol id="l-heat" viewBox="0 0 64 64"><path d="M32 6c8 10 14 16 14 26a14 14 0 0 1-28 0c0-6 3-10 6-14 1 5 3 7 6 8-2-8 0-14 2-20z" fill="#ff9a2e" stroke="#c4501a" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 30c4 5 6 7 6 11a6 6 0 0 1-12 0c0-3 3-7 6-11z" fill="#ffe27a"/><rect x="12" y="52" width="40" height="7" rx="3.5" fill="#6f7a85" stroke="#3a4048" stroke-width="2"/></symbol>
 </svg>
 
 <div id="app">
@@ -80,7 +86,7 @@
   <section class="scr" id="scrPlay" aria-label="ورشة المخترع">
    <aside id="panel">
     <div class="who">
-     <div id="pigeon" aria-hidden="true"></div>
+     <div id="pigeon" aria-hidden="true"></div><canvas id="merchAv" aria-hidden="true" hidden></canvas>
      <div class="bubbleWrap">
       <div id="bubble" aria-live="polite"></div>
       <button class="ico tiny" id="speakBtn" type="button" aria-label="اقرأ لي" title="اقرأ لي" hidden><svg><use href="#i-speak"/></svg></button>
@@ -99,6 +105,7 @@
   <section class="scr" id="scrLetters" aria-label="رسائل الحمام الزاجل">
    <div class="lettersWrap">
     <div class="lHead"><div id="lPigeon" aria-hidden="true"></div><div><h2>رسائل الحمام الزاجل</h2><p>وصل خبر آلتك إلى مدن البحرين كلها! كل رسالة فيها خلطة جديدة. اختر الأداة المناسبة، ثم اختر السبب.</p></div></div>
+    <div class="mapBox"><canvas id="lMap" role="img" aria-label="خريطة شمال البحرين: يطير زاجل بالرسالة من المدينة إلى سوق المنامة، ويعود بالردّ"></canvas></div>
     <div id="seals" aria-label="تقدّم الرسائل"></div>
     <article id="letter"></article>
    </div>
@@ -119,15 +126,18 @@
 </div>
 
 <script src="vendor/qrcode/qrcode.js"></script>
-<script src="js/sim.js?v=2"></script>
-<script src="js/draw.js?v=2"></script>
-<script src="js/audio.js?v=2"></script>
-<script src="js/data.js?v=2"></script>
-<script src="js/art.js?v=2"></script>
-<script src="js/stage.js?v=2"></script>
-<script src="js/stations.js?v=2"></script>
-<script src="js/machine.js?v=2"></script>
-<script src="js/scenes.js?v=2"></script>
-<script src="js/app.js?v=2"></script>
+<script src="js/sim.js?v=3"></script>
+<script src="js/draw.js?v=3"></script>
+<script src="js/audio.js?v=3"></script>
+<script src="js/data.js?v=3"></script>
+<script src="js/art.js?v=3"></script>
+<script src="js/chars.js?v=3"></script>
+<script src="js/stage.js?v=3"></script>
+<script src="js/stations.js?v=3"></script>
+<script src="js/lab.js?v=3"></script>
+<script src="js/bahrain.js?v=3"></script>
+<script src="js/machine.js?v=3"></script>
+<script src="js/scenes.js?v=3"></script>
+<script src="js/app.js?v=3"></script>
 </body>
 </html>

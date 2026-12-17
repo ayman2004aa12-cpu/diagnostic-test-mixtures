@@ -30,7 +30,7 @@ window.P3 = window.P3 || {};
 
     // ———— بناء الآلة في المحاكاة ————
     function build() {
-      sim = new P3.Sim(W, H, 2200); sim.crystalZoom = 1.3; sim.vmax = 420; parts = []; flyers = []; ended = false; M.runT = 0; M.result = null; M.emptyAt = 0; M.acc = 0; M.sig = null; M.stillT = 0;
+      sim = new P3.Sim(W, H, 2200); sim.crystalZoom = 1.3; sim.vmax = 420; parts = []; flyers = []; ended = false; M.runT = 0; M.result = null; M.emptyAt = 0; M.acc = 0; M.sig = null; M.stillT = 0; M.spawnT = 0; M.clog = 0;
       const cx = M.cx;
       M.slots.forEach((tool, k) => {
         const y = M.slotY(k), s = M.side(k), P = { tool, k, y, s, out: null };
@@ -100,7 +100,7 @@ window.P3 = window.P3 || {};
           const key = hopper[hopper.length - 1]; const m = MAT[key]; const r = key === 'water' ? m.r : m.r + (m.rv ? (Math.random() * 2 - 1) * m.rv : 0);
           let ok = false, x = 0, y = 0; for (let tr = 0; tr < 4 && !ok; tr++) { x = M.cx + (Math.random() - 0.5) * 14; y = M.oy + 146 + Math.random() * 4; ok = sim.isFree(x, y, r, 0.5); }
           if (!ok) break; // الفوهة مزدحمة: ننتظر الإطار التالي
-          hopper.pop(); sim.spawn(key, x, y, { vy: 140, r, ls: key === 'water' ? M.brine : 0, lu: key === 'water' ? M.sweet : 0 });
+          hopper.pop(); M.spawnT = M.runT; sim.spawn(key, x, y, { vy: 140, r, ls: key === 'water' ? M.brine : 0, lu: key === 'water' ? M.sweet : 0 });
         }
       }
       for (const P of parts) {
@@ -118,6 +118,8 @@ window.P3 = window.P3 || {};
       for (const f of flyers) { f.t += dt; if (f.t >= f.dur && !f.done) { f.done = true; sim.spawn(f.key, f.x1, f.y1, { r: f.r }); } }
       flyers = flyers.filter((f) => !f.done);
       sim.step(dt); P3.A.events(sim.drain());
+      // انسدّت فوهة البرميل (طابق ممتلئ لا يفرغ): نوقف التغذية ونحكم على ما وصل
+      if (hopper.length && M.runT > 8 && M.runT - (M.spawnT || 0) > 6) { M.clog = hopper.length; hopper.length = 0; }
       if (!hopper.length && !M.emptyAt) M.emptyAt = M.runT;
       if (!ended && M.emptyAt && M.runT > M.emptyAt + 5) {
         const hot = parts.some((P) => P.hot);

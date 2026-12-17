@@ -314,7 +314,7 @@ window.P3 = window.P3 || {};
     sc.front = (c) => {
       Art.pan(c, x0, x1, py, ph);
       c.save(); c.font = '700 20px "Readex Pro", sans-serif'; c.textAlign = 'center'; c.fillStyle = 'rgba(255,255,255,.9)'; c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 4;
-      const lab = `اليوم ${['', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع'][day] || day}`; c.strokeText(lab, sc.cx, sc.oy + 40); c.fillText(lab, sc.cx, sc.oy + 40); c.restore();
+      const lab = `اليوم ${['', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر'][day] || String(day).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d])}`; c.strokeText(lab, sc.cx, sc.oy + 40); c.fillText(lab, sc.cx, sc.oy + 40); c.restore();
       if (sc.t < 4 && !sc.moved && night <= 0) { const sx = scx + Math.cos(th) * rS, sy = scy - Math.sin(th) * rS * 0.92; c.save(); c.globalAlpha = 0.85; Art.hand(c, sx - 10 - Math.sin(sc.t * 3) * 20, sy + 46, 1.4); c.restore(); }
     };
     sc.down = (p) => { sc.touch(); P3.A.ac(); const sx = scx + Math.cos(th) * rS, sy = scy - Math.sin(th) * rS * 0.92; if (Math.hypot(p.x - sx, p.y - sy) < 90 / Math.max(0.6, stage.s)) drag = true; else drag = 'any'; sc.lastX = p.x; };
@@ -338,6 +338,8 @@ window.P3 = window.P3 || {};
       const w = sim.count(x0 - 30, py - 260, x1 + 30, py + 12)[ID('water')]; const w0 = sc._w0 != null ? sc._w0 : (sc._w0 = w); // ماء الوعاء فقط
       sc.progress = w0 ? 1 - w / w0 : (dayDone ? 1 : th / Math.PI);
       sc.days = day;
+      // آخر قطرات عالقة تحت البلّورات: يومٌ مشمس آخر يكفي لتبخيرها
+      if (hasW && w > 0 && w <= Math.max(2, w0 * 0.03)) { if (sc._lowDay == null) sc._lowDay = day; else if (day > sc._lowDay) { for (let i = 0; i < sim.n; i++) if (sim.alive[i] && sim.mat[i] === ID('water') && sim.x[i] > x0 - 30 && sim.x[i] < x1 + 30 && sim.y[i] > py - 260 && sim.y[i] < py + 12) sim.evaporate(i); } }
       if (hasW && w === 0 && sim.energy() < 30) {
         if (shop.tool === 'evap') sc.end({ ok: true, days: day, delay: 1400 }); else sc.end({ ok: false, why: P3.D.WHY_FAIL[shop.id].evap, delay: 1200 });
       } else if (!hasW && dayDone) sc.end({ ok: false, why: P3.D.WHY_FAIL[shop.id].evap, delay: 300 });
