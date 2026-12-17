@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تحدي المحاليل والمخاليط</title>
+<style>
+@font-face { font-family: "Baloo Bhaijaan 2"; font-weight: 800; src: url("fonts/BalooBhaijaan2-ExtraBold.ttf"); }
+@font-face { font-family: "Tajawal"; font-weight: 400; src: url("fonts/Tajawal-Regular.ttf"); }
+@font-face { font-family: "Tajawal"; font-weight: 700; src: url("fonts/Tajawal-Bold.ttf"); }
+:root { --ink: #1B2559; --v: #7C3AED; --m: #C026D3; --p: #DB2777; --ok: #15803D; --okb: #E7F8EE; --no: #B42318; --nob: #FFF0EE; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Tajawal", "Geeza Pro", sans-serif; color: var(--ink); background: #FFFDF7; line-height: 1.7; font-size: 18px; }
+h1, h2, .disp { font-family: "Baloo Bhaijaan 2", "Tajawal", sans-serif; font-weight: 800; line-height: 1.35; margin: 0; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 14px 14px 40px; }
+.hero { border-radius: 26px; padding: 18px 16px 20px; text-align: center; color: #fff; background: linear-gradient(135deg, #7C3AED, #C026D3 55%, #DB2777); box-shadow: 0 10px 26px rgba(124,58,237,.28); position: relative; overflow: hidden; }
+.hero:before, .hero:after { content: ""; position: absolute; border-radius: 50%; border: 4px solid rgba(255,255,255,.22); }
+.hero:before { width: 260px; height: 260px; left: -90px; bottom: -150px; } .hero:after { width: 180px; height: 180px; right: -60px; top: -90px; }
+.hero h1 { font-size: 34px; text-shadow: 0 2px 0 rgba(0,0,0,.15); }
+.hero p { margin: 6px 0 0; font-weight: 700; }
+.mascot { width: 110px; height: auto; display: block; margin: 0 auto 4px; animation: fl 3.4s ease-in-out infinite; }
+@keyframes fl { 50% { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .mascot { animation: none; } }
+.card { background: #fff; border: 2px solid #E6DCFF; border-radius: 20px; padding: 16px; margin: 16px 0; box-shadow: 0 6px 16px rgba(27,37,89,.06); }
+.sec { display: flex; align-items: center; gap: 10px; color: #fff; border-radius: 16px; padding: 8px 14px; margin: 22px 0 10px; font-size: 22px; }
+.s1 { background: linear-gradient(135deg, #14B8C4, #0E7CC9); } .s2 { background: linear-gradient(135deg, #8B5CF6, #6D28D9); } .s3 { background: linear-gradient(135deg, #F97316, #DB2777); }
+.sec .n { background: rgba(255,255,255,.25); width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; }
+.q { font-weight: 700; margin: 0 0 10px; }
+.opts { display: flex; flex-wrap: wrap; gap: 10px; }
+button { font: inherit; cursor: pointer; }
+.opt { flex: 1 1 200px; text-align: right; border: 2.5px solid #D9CCFF; background: #F7F3FF; color: var(--ink); border-radius: 16px; padding: 10px 14px; font-weight: 700; min-height: 52px; transition: transform .12s; }
+.opt:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--v); }
+.opt:focus-visible, .big:focus-visible, input:focus-visible { outline: 4px solid #FFC531; outline-offset: 2px; }
+.opt .l { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: #fff; margin-left: 8px; font-size: 15px; }
+.opt.ok { background: var(--okb); border-color: var(--ok); color: var(--ok); }
+.opt.no { background: var(--nob); border-color: var(--no); color: var(--no); }
+.opt.ok:after { content: "  ✓"; } .opt.no:after { content: "  ✗"; }
+.opt:disabled { cursor: default; }
+.fb { margin-top: 10px; padding: 8px 12px; border-radius: 12px; font-weight: 700; display: none; }
+.fb.ok { display: block; background: var(--okb); color: var(--ok); } .fb.no { display: block; background: var(--nob); color: var(--no); }
+.mix { display: grid; grid-template-columns: 120px 1fr; gap: 14px; align-items: start; }
+.mix svg { width: 120px; height: 110px; background: #F4FAFF; border-radius: 16px; }
+.mix h3 { margin: 0 0 6px; font-family: "Baloo Bhaijaan 2", sans-serif; font-size: 21px; }
+.step { font-size: 15px; color: #5B21B6; font-weight: 700; margin: 8px 0 4px; }
+@media (max-width: 520px) { .mix { grid-template-columns: 1fr; } .mix svg { margin: 0 auto; } }
+.big { display: inline-block; border: none; border-radius: 30px; padding: 12px 30px; font-family: "Baloo Bhaijaan 2", sans-serif; font-weight: 800; font-size: 21px; color: #fff; background: linear-gradient(135deg, #8B5CF6, #C026D3); box-shadow: 0 5px 0 #6B1B7F, 0 10px 18px rgba(124,58,237,.3); }
+.big:disabled { opacity: .45; cursor: not-allowed; }
+.center { text-align: center; }
+input[type=text] { font: inherit; width: 100%; max-width: 360px; padding: 10px 14px; border: 2.5px solid #D9CCFF; border-radius: 14px; text-align: center; }
+.progress { position: sticky; top: 0; z-index: 5; background: #FFFDF7; padding: 8px 0; }
+.bar { height: 12px; background: #EEE6FF; border-radius: 10px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #DB2777, #7C3AED); transition: width .3s; }
+.ptxt { font-size: 14px; text-align: center; font-weight: 700; color: #5B21B6; }
+.medal { width: 110px; height: 110px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; font-family: "Baloo Bhaijaan 2", sans-serif; font-size: 40px; color: #fff; box-shadow: inset 0 -8px 0 rgba(0,0,0,.15); }
+.gold { background: radial-gradient(circle at 35% 30%, #FFE27A, #F5B400 60%, #C98A00); color: #3A2600; }
+.silver { background: radial-gradient(circle at 35% 30%, #FFFFFF, #CBD5E1 60%, #94A3B8); color: #1B2559; }
+.bronze { background: radial-gradient(circle at 35% 30%, #F7C59F, #CD7F32 60%, #9A5A1E); }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+td, th { border-bottom: 1px solid #EEE6FF; padding: 8px; text-align: right; }
+th { color: #5B21B6; }
+.hide { display: none; }
+.small { font-size: 14px; color: #4B5675; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 260" class="mascot" aria-hidden="true"><defs>
+<radialGradient id="body" cx="0.38" cy="0.42" r="0.75">
+  <stop offset="0" stop-color="#D9F7FF"/><stop offset="0.45" stop-color="#6FD3FF"/><stop offset="1" stop-color="#1683E6"/>
+</radialGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE27A"/><stop offset="1" stop-color="#E9A200"/></linearGradient>
+<radialGradient id="glass" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/><stop offset="1" stop-color="#BFEFFF" stop-opacity="0.45"/></radialGradient>
+</defs><ellipse cx="110" cy="250" rx="54" ry="8" fill="#0B1D51" fill-opacity="0.16"/><ellipse cx="86" cy="238" rx="17" ry="9" fill="#2E9BF0" stroke="#1268C4" stroke-width="3"/><ellipse cx="134" cy="238" rx="17" ry="9" fill="#2E9BF0" stroke="#1268C4" stroke-width="3"/><path d="M46 172 Q26 160 20 136" fill="none" stroke="#1683E6" stroke-width="10" stroke-linecap="round"/><circle cx="19" cy="130" r="10" fill="#6FD3FF" stroke="#1268C4" stroke-width="3"/><path d="M110 10 C130 52 184 104 184 166 A74 74 0 0 1 36 166 C36 104 90 52 110 10 Z" fill="url(#body)" stroke="#1268C4" stroke-width="3.5"/><ellipse cx="74" cy="118" rx="10" ry="24" transform="rotate(24 74 118)" fill="#FFFFFF" fill-opacity="0.8"/><circle cx="90" cy="84" r="5.5" fill="#FFFFFF" fill-opacity="0.85"/><ellipse cx="88" cy="150" rx="18" ry="22" fill="#FFFFFF" stroke="#0B3A6E" stroke-width="2.5"/><circle cx="91" cy="155" r="11" fill="#0B1D51"/><circle cx="95" cy="150" r="4.2" fill="#FFFFFF"/><circle cx="87" cy="160" r="2" fill="#FFFFFF"/><ellipse cx="134" cy="150" rx="18" ry="22" fill="#FFFFFF" stroke="#0B3A6E" stroke-width="2.5"/><circle cx="131" cy="155" r="11" fill="#0B1D51"/><circle cx="135" cy="150" r="4.2" fill="#FFFFFF"/><circle cx="127" cy="160" r="2" fill="#FFFFFF"/><path d="M74 122 Q86 114 100 121" fill="none" stroke="#0B3A6E" stroke-width="3.5" stroke-linecap="round"/><path d="M120 121 Q134 114 147 122" fill="none" stroke="#0B3A6E" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="66" cy="182" rx="11" ry="6.5" fill="#FF6FA5" fill-opacity="0.6"/><ellipse cx="156" cy="182" rx="11" ry="6.5" fill="#FF6FA5" fill-opacity="0.6"/><path d="M94 182 Q111 206 128 182 Q111 189 94 182 Z" fill="#B0124F" stroke="#0B3A6E" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="112" cy="194" rx="7" ry="4" fill="#FF8FB5"/><path d="M176 182 Q170 170 164 162" fill="none" stroke="#1683E6" stroke-width="10" stroke-linecap="round"/><line x1="177" y1="146" x2="160" y2="170" stroke="#7A4A1E" stroke-width="10" stroke-linecap="round"/><circle cx="162" cy="165" r="10" fill="#6FD3FF" stroke="#1268C4" stroke-width="3"/><circle cx="192" cy="124" r="25" fill="url(#glass)" stroke="url(#gold)" stroke-width="8"/><path d="M180 112 Q186 105 195 106" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/></svg>
+<h1>تحدي المحاليل والمخاليط</h1><p>تقييم الهدف التعليمي · العلوم للصف الثالث</p></header>
+
+<section id="start" class="card center">
+<p class="q">مرحبًا! أنا «قطّور». في هذا التحدي ثلاثة أجزاء: صح أو خطأ، واختيار من متعدد، ثم تصنيف ستة خلائط مع اختيار الدليل.</p>
+<p><label for="nm"><b>اكتب اسمك:</b></label><br><input id="nm" type="text" autocomplete="off" maxlength="30" placeholder="اسمي"></p>
+<button class="big" id="go">ابدأ التحدي</button>
+</section>
+
+<main id="quiz" class="hide">
+<div class="progress"><div class="bar"><i id="bar"></i></div><div class="ptxt" id="ptxt"></div></div>
+<h2 class="sec s1"><span class="n">١</span>ضع علامة صح أو خطأ</h2><div id="tf"></div>
+<h2 class="sec s2"><span class="n">٢</span>اختر الإجابة الصحيحة</h2><div id="mcq"></div>
+<h2 class="sec s3"><span class="n">٣</span>صنّف: محلول أم مخلوط غير متجانس؟ ثم اختر دليلك</h2><div id="cls"></div>
+<p class="center"><button class="big" id="done" disabled>أظهر نتيجتي</button></p>
+<p class="center small" id="left"></p>
+</main>
+
+<section id="res" class="hide"></section>
+</div>
+<script>
+const D = {"tf": [["يتكوّن محلول عند ذوبان الملح تمامًا في الماء.", true, "صحيح: ذاب الملح وتوزّع في الماء فلا نميّزه بالعين، فهذا محلول."], ["يذوب الرمل تمامًا عند خلطه بالماء.", false, "خطأ: الرمل لا يذوب، نرى حبيباته وتترسّب في قاع الكأس."], ["يمكن تمييز قطع الفواكه بالعين في سلطة الفواكه.", true, "صحيح: نميّز كل نوع من الفواكه بالعين، فهي مخلوط غير متجانس."]], "mcq": [["أيّ مما يأتي يُعدّ محلولًا؟", ["الماء والرمل", "الماء والسكر الذائب تمامًا", "الماء والزيت"], 1, "السكر الذائب تمامًا يختفي في الماء ولا نميّزه بالعين، فهذا محلول."], ["أضافت فاطمة حصى إلى كوب ماء، فماذا تكوّن؟", ["محلول", "مادة نقية", "مخلوط غير متجانس"], 2, "الحصى لا يذوب ونراه في قاع الكوب، فهذا مخلوط غير متجانس."], ["ماذا يحدث عند ذوبان الملح تمامًا في الماء؟", ["يتوزّع الملح في الماء ولا نميّزه بالعين", "تتكوّن طبقة من الملح فوق الماء", "تبقى حبيبات الملح واضحة في القاع"], 0, "عند الذوبان يتوزّع الملح في الماء كله، فلا نراه مع أنه ما زال موجودًا."]], "cls": [{"name": "ماء مع رمل", "pic": "sand", "kind": "مخلوط غير متجانس", "opts": ["نرى حبيبات الرمل، وتترسب في القاع.", "اختفى الملح ولا نراه، والماء صافٍ ولونه واحد.", "ذاب السكر واختفى ولا نميّزه بالعين."], "ans": 0, "svg": "<svg viewBox=\"0 0 120 110\" aria-hidden=\"true\"><path d=\"M30 18 L36 96 Q37 102 44 102 H76 Q83 102 84 96 L90 18\" fill=\"#E9F7FF\" stroke=\"#7FB3D5\" stroke-width=\"3\"/><path d=\"M32.5 40 L36.5 95 Q37.5 100 44 100 H76 Q82.5 100 83.5 95 L87.5 40 Z\" fill=\"#9ED8FF\" fill-opacity=\".75\"/><circle cx=\"40\" cy=\"92\" r=\"2.6\" fill=\"#C8963E\"/><circle cx=\"47\" cy=\"89\" r=\"2.6\" fill=\"#C8963E\"/><circle cx=\"54\" cy=\"86\" r=\"2.6\" fill=\"#C8963E\"/><circle cx=\"61\" cy=\"92\" r=\"2.6\" fill=\"#C8963E\"/><circle cx=\"68\" cy=\"89\" r=\"2.6\" fill=\"#C8963E\"/><circle cx=\"75\" cy=\"86\" r=\"2.6\" fill=\"#C8963E\"/><circle cx=\"42\" cy=\"92\" r=\"2.6\" fill=\"#C8963E\"/><circle cx=\"49\" cy=\"89\" r=\"2.6\" fill=\"#C8963E\"/><circle cx=\"56\" cy=\"86\" r=\"2.6\" fill=\"#C8963E\"/><circle cx=\"63\" cy=\"92\" r=\"2.6\" fill=\"#C8963E\"/><circle cx=\"70\" cy=\"89\" r=\"2.6\" fill=\"#C8963E\"/><circle cx=\"77\" cy=\"86\" r=\"2.6\" fill=\"#C8963E\"/><circle cx=\"44\" cy=\"92\" r=\"2.6\" fill=\"#C8963E\"/><circle cx=\"51\" cy=\"89\" r=\"2.6\" fill=\"#C8963E\"/><circle cx=\"58\" cy=\"86\" r=\"2.6\" fill=\"#C8963E\"/><circle cx=\"65\" cy=\"92\" r=\"2.6\" fill=\"#C8963E\"/><path d=\"M38 26 L41 90\" stroke=\"#FFFFFF\" stroke-width=\"4\" stroke-linecap=\"round\" opacity=\".7\"/></svg>"}, {"name": "ماء مع ملح ذائب", "pic": "salt", "kind": "محلول", "opts": ["نميّز كل نوع من الخضار بالعين.", "نرى طبقة الزيت منفصلة فوق الماء.", "اختفى الملح ولا نراه، والماء صافٍ ولونه واحد."], "ans": 2, "svg": "<svg viewBox=\"0 0 120 110\" aria-hidden=\"true\"><rect x=\"94\" y=\"62\" width=\"20\" height=\"36\" rx=\"6\" fill=\"#F4F6F8\" stroke=\"#9AA5B1\" stroke-width=\"2\"/><rect x=\"94\" y=\"56\" width=\"20\" height=\"9\" rx=\"3\" fill=\"#B8C2CC\"/><circle cx=\"100\" cy=\"60\" r=\"1.3\" fill=\"#56616D\"/><circle cx=\"108\" cy=\"60\" r=\"1.3\" fill=\"#56616D\"/><path d=\"M30 18 L36 96 Q37 102 44 102 H76 Q83 102 84 96 L90 18\" fill=\"#E9F7FF\" stroke=\"#7FB3D5\" stroke-width=\"3\"/><path d=\"M32.5 40 L36.5 95 Q37.5 100 44 100 H76 Q82.5 100 83.5 95 L87.5 40 Z\" fill=\"#9ED8FF\" fill-opacity=\".75\"/><path d=\"M38 26 L41 90\" stroke=\"#FFFFFF\" stroke-width=\"4\" stroke-linecap=\"round\" opacity=\".7\"/></svg>"}, {"name": "سلطة خضار", "pic": "salad", "kind": "مخلوط غير متجانس", "opts": ["ذاب السكر واختفى ولا نميّزه بالعين.", "نميّز كل نوع من الخضار بالعين.", "اختفى الملح ولا نراه، والماء صافٍ ولونه واحد."], "ans": 1, "svg": "<svg viewBox=\"0 0 120 110\" aria-hidden=\"true\"><path d=\"M14 52 H106 Q104 96 60 98 Q16 96 14 52 Z\" fill=\"#DFF3FF\" stroke=\"#7FB3D5\" stroke-width=\"3\"/><circle cx=\"34\" cy=\"50\" r=\"9\" fill=\"#4CAF50\"/><circle cx=\"50\" cy=\"44\" r=\"10\" fill=\"#E53935\"/><circle cx=\"68\" cy=\"47\" r=\"9\" fill=\"#7CB342\"/><circle cx=\"84\" cy=\"50\" r=\"9\" fill=\"#FB8C00\"/><circle cx=\"58\" cy=\"56\" r=\"8\" fill=\"#C0CA33\"/><circle cx=\"42\" cy=\"58\" r=\"7\" fill=\"#F4511E\"/><circle cx=\"76\" cy=\"58\" r=\"7\" fill=\"#43A047\"/><circle cx=\"68\" cy=\"47\" r=\"4\" fill=\"#C5E1A5\"/><circle cx=\"34\" cy=\"50\" r=\"4\" fill=\"#C5E1A5\"/></svg>"}, {"name": "ماء مع سكر ذائب", "pic": "sugar", "kind": "محلول", "opts": ["ذاب السكر واختفى ولا نميّزه بالعين.", "نرى الحصى في قاع الكأس ولا يذوب.", "نرى حبيبات الرمل، وتترسب في القاع."], "ans": 0, "svg": "<svg viewBox=\"0 0 120 110\" aria-hidden=\"true\"><rect x=\"92\" y=\"80\" width=\"14\" height=\"14\" rx=\"2\" fill=\"#FFFFFF\" stroke=\"#B8C2CC\" stroke-width=\"2\"/><rect x=\"100\" y=\"70\" width=\"14\" height=\"14\" rx=\"2\" fill=\"#FFFFFF\" stroke=\"#B8C2CC\" stroke-width=\"2\"/><rect x=\"104\" y=\"86\" width=\"13\" height=\"13\" rx=\"2\" fill=\"#FFFFFF\" stroke=\"#B8C2CC\" stroke-width=\"2\"/><path d=\"M30 18 L36 96 Q37 102 44 102 H76 Q83 102 84 96 L90 18\" fill=\"#E9F7FF\" stroke=\"#7FB3D5\" stroke-width=\"3\"/><path d=\"M32.5 40 L36.5 95 Q37.5 100 44 100 H76 Q82.5 100 83.5 95 L87.5 40 Z\" fill=\"#9ED8FF\" fill-opacity=\".75\"/><path d=\"M38 26 L41 90\" stroke=\"#FFFFFF\" stroke-width=\"4\" stroke-linecap=\"round\" opacity=\".7\"/></svg>"}, {"name": "ماء مع زيت", "pic": "oil", "kind": "مخلوط غير متجانس", "opts": ["اختفى الملح ولا نراه، والماء صافٍ ولونه واحد.", "ذاب السكر واختفى ولا نميّزه بالعين.", "نرى طبقة الزيت منفصلة فوق الماء."], "ans": 2, "svg": "<svg viewBox=\"0 0 120 110\" aria-hidden=\"true\"><path d=\"M30 18 L36 96 Q37 102 44 102 H76 Q83 102 84 96 L90 18\" fill=\"#E9F7FF\" stroke=\"#7FB3D5\" stroke-width=\"3\"/><path d=\"M32.5 40 L36.5 95 Q37.5 100 44 100 H76 Q82.5 100 83.5 95 L87.5 40 Z\" fill=\"#9ED8FF\" fill-opacity=\".75\"/><path d=\"M32.5 40 L34.2 58 H85.8 L87.5 40 Z\" fill=\"#F6C343\" fill-opacity=\".95\"/><circle cx=\"50\" cy=\"48\" r=\"3\" fill=\"#FFE08A\"/><circle cx=\"68\" cy=\"51\" r=\"2.4\" fill=\"#FFE08A\"/><path d=\"M38 26 L41 90\" stroke=\"#FFFFFF\" stroke-width=\"4\" stroke-linecap=\"round\" opacity=\".7\"/></svg>"}, {"name": "ماء مع حصى", "pic": "pebbles", "kind": "مخلوط غير متجانس", "opts": ["اختفى الملح ولا نراه، والماء صافٍ ولونه واحد.", "نرى الحصى في قاع الكأس ولا يذوب.", "ذاب السكر واختفى ولا نميّزه بالعين."], "ans": 1, "svg": "<svg viewBox=\"0 0 120 110\" aria-hidden=\"true\"><path d=\"M30 18 L36 96 Q37 102 44 102 H76 Q83 102 84 96 L90 18\" fill=\"#E9F7FF\" stroke=\"#7FB3D5\" stroke-width=\"3\"/><path d=\"M32.5 40 L36.5 95 Q37.5 100 44 100 H76 Q82.5 100 83.5 95 L87.5 40 Z\" fill=\"#9ED8FF\" fill-opacity=\".75\"/><ellipse cx=\"48\" cy=\"93\" rx=\"7\" ry=\"5\" fill=\"#8A8F98\"/><ellipse cx=\"62\" cy=\"94\" rx=\"8\" ry=\"5\" fill=\"#A0A6AE\"/><ellipse cx=\"74\" cy=\"92\" rx=\"6\" ry=\"5\" fill=\"#7D838C\"/><ellipse cx=\"56\" cy=\"87\" rx=\"6\" ry=\"4\" fill=\"#B2B7BE\"/><path d=\"M38 26 L41 90\" stroke=\"#FFFFFF\" stroke-width=\"4\" stroke-linecap=\"round\" opacity=\".7\"/></svg>"}], "fb": [["٥ – ٦ تصنيفات صحيحة مبرّرة", "«الكاشف الذهبي»: مبروك! حققت الهدف. أنت تميّز المحلول من المخلوط غير المتجانس بالدليل."], ["٣ – ٤ تصنيفات صحيحة", "«الكاشف الفضي»: اقتربت من الهدف! ارجع إلى الخليط الذي أخطأت فيه واسأل: هل ما زلت أرى المادة؟"], ["أقل من ٣", "«الكاشف المتدرّب»: ارجع إلى مسارك وراجع الملاحظة، ثم أعد البطولة بمساعدة معلمك."]]};
+const AR = n => String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const L = ['أ', 'ب', 'ج'];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+const st = { name: '', tf: [], mcq: [], kind: [], ev: [] };
+const TOTAL = D.tf.length + D.mcq.length + D.cls.length * 2;
+function answered() { return st.tf.filter(x => x != null).length + st.mcq.filter(x => x != null).length + st.kind.filter(x => x != null).length + st.ev.filter(x => x != null).length; }
+function prog() {
+  const a = answered(); $('#bar').style.width = (100 * a / TOTAL) + '%';
+  $('#ptxt').textContent = 'أجبت عن ' + AR(a) + ' من ' + AR(TOTAL);
+  $('#done').disabled = a < TOTAL; $('#left').textContent = a < TOTAL ? 'أجب عن كل الأسئلة لتظهر نتيجتك.' : '';
+}
+function lock(group, chosen, right) {
+  group.querySelectorAll('.opt').forEach((b, i) => { b.disabled = true; if (i === right) b.classList.add('ok'); else if (i === chosen) b.classList.add('no'); });
+}
+function say(el, ok, msg) { el.className = 'fb ' + (ok ? 'ok' : 'no'); el.textContent = (ok ? 'أحسنت! ' : 'انتبه: ') + msg; }
+function build() {
+  $('#tf').innerHTML = D.tf.map((q, i) => `<div class="card"><p class="q">${AR(i + 1)}. ${esc(q[0])}</p><div class="opts" data-g="tf${i}">
+    <button class="opt" data-i="0">صح</button><button class="opt" data-i="1">خطأ</button></div><div class="fb" role="status" aria-live="polite"></div></div>`).join('');
+  D.tf.forEach((q, i) => {
+    const g = document.querySelector(`[data-g="tf${i}"]`), right = q[1] ? 0 : 1;
+    g.querySelectorAll('.opt').forEach(b => b.onclick = () => { const k = +b.dataset.i; st.tf[i] = k === right; lock(g, k, right); say(g.nextElementSibling, k === right, q[2]); prog(); });
+  });
+  $('#mcq').innerHTML = D.mcq.map((q, i) => `<div class="card"><p class="q">${AR(i + 1)}. ${esc(q[0])}</p><div class="opts" data-g="m${i}">
+    ${q[1].map((o, j) => `<button class="opt" data-i="${j}"><span class="l">${L[j]}</span>${esc(o)}</button>`).join('')}</div><div class="fb" role="status" aria-live="polite"></div></div>`).join('');
+  D.mcq.forEach((q, i) => {
+    const g = document.querySelector(`[data-g="m${i}"]`);
+    g.querySelectorAll('.opt').forEach(b => b.onclick = () => { const k = +b.dataset.i; st.mcq[i] = k === q[2]; lock(g, k, q[2]); say(g.nextElementSibling, k === q[2], q[3]); prog(); });
+  });
+  $('#cls').innerHTML = D.cls.map((m, i) => `<div class="card mix">${m.svg}<div><h3>${AR(i + 1)}. ${esc(m.name)}</h3>
+    <p class="step">أولًا: ما نوع هذا الخليط؟</p><div class="opts" data-g="k${i}"><button class="opt" data-i="0">محلول</button><button class="opt" data-i="1">مخلوط غير متجانس</button></div>
+    <p class="step">ثانيًا: ما دليلك؟</p><div class="opts" data-g="e${i}">${m.opts.map((o, j) => `<button class="opt" data-i="${j}"><span class="l">${L[j]}</span>${esc(o)}</button>`).join('')}</div>
+    <div class="fb" role="status" aria-live="polite"></div></div></div>`).join('');
+  D.cls.forEach((m, i) => {
+    const gk = document.querySelector(`[data-g="k${i}"]`), ge = document.querySelector(`[data-g="e${i}"]`), fb = ge.nextElementSibling;
+    const rk = m.kind === 'محلول' ? 0 : 1;
+    const check = () => { if (st.kind[i] == null || st.ev[i] == null) return;
+      const ok = st.kind[i] && st.ev[i];
+      say(fb, ok, ok ? m.name + ' ' + m.kind + '، ودليلك صحيح.' : 'الصحيح: ' + m.name + ' ' + m.kind + ' لأن: ' + m.opts[m.ans]); };
+    gk.querySelectorAll('.opt').forEach(b => b.onclick = () => { const k = +b.dataset.i; st.kind[i] = k === rk; lock(gk, k, rk); check(); prog(); });
+    ge.querySelectorAll('.opt').forEach(b => b.onclick = () => { const k = +b.dataset.i; st.ev[i] = k === m.ans; lock(ge, k, m.ans); check(); prog(); });
+  });
+  prog();
+}
+function results() {
+  const a = st.tf.filter(Boolean).length, b = st.mcq.filter(Boolean).length;
+  const c = D.cls.filter((_, i) => st.kind[i] && st.ev[i]).length;
+  const tier = c >= 5 ? 0 : c >= 3 ? 1 : 2, cls = ['gold', 'silver', 'bronze'][tier], fb = D.fb[tier];
+  const rows = D.cls.map((m, i) => `<tr><td>${esc(m.name)}</td><td>${esc(m.kind)}</td><td>${st.kind[i] ? '✓' : '✗'}</td><td>${st.ev[i] ? '✓' : '✗'}</td></tr>`).join('');
+  $('#res').innerHTML = `<div class="card center">${tier === 0 ? '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 260" class="mascot" aria-hidden="true"><defs><radialGradient id="body2" cx="0.38" cy="0.42" r="0.75">  <stop offset="0" stop-color="#D9F7FF"/><stop offset="0.45" stop-color="#6FD3FF"/><stop offset="1" stop-color="#1683E6"/></radialGradient><linearGradient id="gold2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE27A"/><stop offset="1" stop-color="#E9A200"/></linearGradient><radialGradient id="glass2" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/><stop offset="1" stop-color="#BFEFFF" stop-opacity="0.45"/></radialGradient></defs><ellipse cx="110" cy="250" rx="54" ry="8" fill="#0B1D51" fill-opacity="0.16"/><ellipse cx="86" cy="238" rx="17" ry="9" fill="#2E9BF0" stroke="#1268C4" stroke-width="3"/><ellipse cx="134" cy="238" rx="17" ry="9" fill="#2E9BF0" stroke="#1268C4" stroke-width="3"/><path d="M48 160 Q28 130 30 96" fill="none" stroke="#1683E6" stroke-width="10" stroke-linecap="round"/><circle cx="30" cy="90" r="10" fill="#6FD3FF" stroke="#1268C4" stroke-width="3"/><path d="M172 160 Q192 130 190 96" fill="none" stroke="#1683E6" stroke-width="10" stroke-linecap="round"/><circle cx="190" cy="90" r="10" fill="#6FD3FF" stroke="#1268C4" stroke-width="3"/><path d="M110 10 C130 52 184 104 184 166 A74 74 0 0 1 36 166 C36 104 90 52 110 10 Z" fill="url(#body2)" stroke="#1268C4" stroke-width="3.5"/><ellipse cx="74" cy="118" rx="10" ry="24" transform="rotate(24 74 118)" fill="#FFFFFF" fill-opacity="0.8"/><circle cx="90" cy="84" r="5.5" fill="#FFFFFF" fill-opacity="0.85"/><ellipse cx="88" cy="150" rx="18" ry="22" fill="#FFFFFF" stroke="#0B3A6E" stroke-width="2.5"/><circle cx="91" cy="155" r="11" fill="#0B1D51"/><circle cx="95" cy="150" r="4.2" fill="#FFFFFF"/><circle cx="87" cy="160" r="2" fill="#FFFFFF"/><ellipse cx="134" cy="150" rx="18" ry="22" fill="#FFFFFF" stroke="#0B3A6E" stroke-width="2.5"/><circle cx="131" cy="155" r="11" fill="#0B1D51"/><circle cx="135" cy="150" r="4.2" fill="#FFFFFF"/><circle cx="127" cy="160" r="2" fill="#FFFFFF"/><path d="M74 122 Q86 114 100 121" fill="none" stroke="#0B3A6E" stroke-width="3.5" stroke-linecap="round"/><path d="M120 121 Q134 114 147 122" fill="none" stroke="#0B3A6E" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="66" cy="182" rx="11" ry="6.5" fill="#FF6FA5" fill-opacity="0.6"/><ellipse cx="156" cy="182" rx="11" ry="6.5" fill="#FF6FA5" fill-opacity="0.6"/><path d="M90 180 Q111 214 132 180 Q111 186 90 180 Z" fill="#B0124F" stroke="#0B3A6E" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="111" cy="197" rx="9" ry="5" fill="#FF8FB5"/><path d="M14 41 Q15.62 48.38 23 50 Q15.62 51.62 14 59 Q12.38 51.62 5 50 Q12.38 48.38 14 41 Z" fill="#FFC531" fill-opacity="1"/><path d="M206 44 Q207.44 50.56 214 52 Q207.44 53.44 206 60 Q204.56 53.44 198 52 Q204.56 50.56 206 44 Z" fill="#FF4D8D" fill-opacity="1"/><path d="M200 194 Q201.08 198.92 206 200 Q201.08 201.08 200 206 Q198.92 201.08 194 200 Q198.92 198.92 200 194 Z" fill="#FFC531" fill-opacity="1"/><path d="M18 200 Q19.08 204.92 24 206 Q19.08 207.08 18 212 Q16.92 207.08 12 206 Q16.92 204.92 18 200 Z" fill="#7C3AED" fill-opacity="1"/></svg>' : ''}<div class="medal ${cls}">${AR(c)}/${AR(6)}</div>
+    <h2 style="margin-top:10px">${esc(st.name)}</h2><p class="q">${esc(fb[1])}</p>
+    <p class="small">المعيار: ${esc(fb[0])}</p></div>
+    <div class="card"><table><tr><th>الجزء</th><th>نتيجتك</th></tr>
+    <tr><td>صح أو خطأ</td><td>${AR(a)} من ${AR(3)}</td></tr><tr><td>اختيار من متعدد</td><td>${AR(b)} من ${AR(3)}</td></tr>
+    <tr><td>تصنيفات صحيحة مبرّرة (الهدف: ${AR(5)} من ${AR(6)} على الأقل)</td><td><b>${AR(c)} من ${AR(6)}</b></td></tr></table></div>
+    <div class="card"><table><tr><th>الخليط</th><th>نوعه</th><th>تصنيفك</th><th>دليلك</th></tr>${rows}</table></div>
+    <p class="center"><button class="big" onclick="location.reload()">أعد التحدي</button></p>
+    <p class="center small">التُقط بتاريخ ${new Date().toLocaleDateString('ar-BH')} · اعرض هذه الشاشة على معلمك.</p>`;
+  $('#quiz').classList.add('hide'); $('#res').classList.remove('hide'); scrollTo(0, 0);
+  try { const k = 'goalQuizResults'; const all = JSON.parse(localStorage.getItem(k) || '[]'); all.push({ name: st.name, tf: a, mcq: b, cls: c, at: Date.now() }); localStorage.setItem(k, JSON.stringify(all.slice(-200))); } catch (e) {}
+}
+$('#go').onclick = () => { const n = $('#nm').value.trim(); if (!n) { $('#nm').focus(); return; } st.name = n; $('#start').classList.add('hide'); $('#quiz').classList.remove('hide'); build(); };
+$('#nm').addEventListener('keydown', e => { if (e.key === 'Enter') $('#go').click(); });
+$('#done').onclick = results;
+</script>
+</body>
+</html>
