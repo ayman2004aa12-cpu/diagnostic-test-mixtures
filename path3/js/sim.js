@@ -100,8 +100,9 @@ window.P3 = window.P3 || {};
     // ———— خطوة الزمن ————
     step(dt) {
       if (this.paused || !(dt > 0.0005)) return;
-      dt = Math.min(dt, 1 / 30); this.time += dt;
-      const sub = this.sub, h = dt / sub;
+      dt = Math.min(dt, 1 / 36); this.time += dt;
+      // خطوات فرعية تكفي لئلا تعبر الحبيبات الجدران والورق على الأجهزة البطيئة
+      const sub = Math.max(this.sub, Math.ceil(dt * 170 - 0.01)), h = dt / sub;
       for (const m of this.magnets) { m.vx = (m.x - m.lx) / dt; m.vy = (m.y - m.ly) / dt; }
       for (let k = 0; k < sub; k++) {
         const f = (k + 1) / sub;

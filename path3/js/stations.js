@@ -46,13 +46,13 @@ window.P3 = window.P3 || {};
   const mixKeys = (shop) => shop.mix.map((m) => m[0]).concat(shop.brine ? ['salt'] : []);
 
   // هل انفصلت المكوّنات بين مكانين؟ كل مكوّن ≥ ٩٠٪ في جهة واحدة، وفي الجهتين مكوّنات مختلفة
-  function split(keys, A, B) {
+  function split(keys, A, B, tol = 0.9) {
     const side = {}; let ok = true;
     for (const k of keys) {
       let a, b;
       if (k === 'salt') { a = A.ls + A[ID('salt')]; b = B.ls + B[ID('salt')]; } else { a = A[ID(k)]; b = B[ID(k)]; }
       const t = a + b; if (t < 1) continue; const f = a / t;
-      if (f >= 0.9) side[k] = 'A'; else if (f <= 0.1) side[k] = 'B'; else { side[k] = 'mix'; ok = false; }
+      if (f >= tol) side[k] = 'A'; else if (f <= 1 - tol) side[k] = 'B'; else { side[k] = 'mix'; ok = false; }
     }
     const vals = Object.values(side); if (!vals.includes('A') || !vals.includes('B')) ok = false;
     return { ok, side };
@@ -96,7 +96,7 @@ window.P3 = window.P3 || {};
     sim.body({ segs: [[x0 - 22, fy - 50, x0, fy + 4], [x0, fy + 4, x1, fy + 4], [x1, fy + 4, x1 + 22, fy - 50]], meta: { sound: 'tray' } });
     sim.body({ segs: bowlSegs(bx, by, bw, bh), t: 4 });
     sc.ground();
-    pourMix(sc, shop.mix, shop.zoom, shop.brine, x0 + 40, fy - 200, x1 - 40, fy - 150, 3);
+    pourMix(sc, shop.mix, shop.zoom, shop.brine, x0 + 50, fy - 120, x1 - 50, fy - 80, 3);
     let T0 = null;
     let picks = 0, slips = 0, cur = null, tw = { x: -99, y: -99, on: false };
     const inBowl = (i) => sim.x[i] > bx - bw / 2 - 6 && sim.x[i] < bx + bw / 2 + 6 && sim.y[i] < by + bh + 6 && sim.y[i] > by - 60;
@@ -133,14 +133,15 @@ window.P3 = window.P3 || {};
   function sieve(stage, shop, ui) {
     const sc = common(stage, shop, ui, 680, 600); const { sim } = sc; sc.tool = 'sieve';
     const sy = sc.oy + 250, hw = 150; let sx = sc.cx, tx = sc.cx, shakeV = 0, shakeT = 0, auto = false, lastPx = null;
-    const sv = sim.body({ x: sx, y: sy, kind: 'wall', hole: 1, fr: 0.12, segs: [[-hw + 14, -74, -hw, -60, 'wall'], [-hw, -60, -hw, 0, 'wall'], [-hw, 0, hw, 0, 'sieve'], [hw, 0, hw, -60, 'wall'], [hw, -60, hw - 14, -74, 'wall']], meta: { sound: 'sieve' } });
+    const RIM = 100; // جدران عالية فلا يقفز الحصى خارج الغربال حين يُهزّ بقوة
+    const sv = sim.body({ x: sx, y: sy, kind: 'wall', hole: 1, fr: 0.12, segs: [[-hw + 22, -RIM - 14, -hw, -RIM, 'wall'], [-hw, -RIM, -hw, 0, 'wall'], [-hw, 0, hw, 0, 'sieve'], [hw, 0, hw, -RIM, 'wall'], [hw, -RIM, hw - 22, -RIM - 14, 'wall']], meta: { sound: 'sieve' } });
     const by = sc.oy + 440, bw = 520;
     sim.body({ segs: bowlSegs(sc.cx, by, bw, 92), t: 4, meta: { sound: 'bowl' } });
     sc.ground();
-    pourMix(sc, shop.mix, shop.zoom, shop.brine, sc.cx - 70, sc.oy - 10, sc.cx + 70, sc.oy + 30);
+    pourMix(sc, shop.mix, shop.zoom, shop.brine, sc.cx - 90, sy - 80, sc.cx + 90, sy - 50, 4);
     let T0 = null;
     sc.back = (c) => { Art.bowlBack(c, sc.cx, by, bw, 92); };
-    sc.front = (c) => { Art.sieve(c, sv.x, sv.y, hw, 60, sv.hole); Art.bowl(c, sc.cx, by, bw, 92, '#c8603a'); if (sc.t < 3 && !sc.moved) arrowHint(c, sv.x, sv.y + 30, sc.t); };
+    sc.front = (c) => { Art.sieve(c, sv.x, sv.y, hw, RIM, sv.hole); Art.bowl(c, sc.cx, by, bw, 92, '#c8603a'); if (sc.t < 3 && !sc.moved) arrowHint(c, sv.x, sv.y + 30, sc.t); };
     sc.down = (p) => { sc.touch(); P3.A.ac(); lastPx = p.x; sc.grab = p.x - tx; };
     sc.move = (p) => { if (!p.drag || lastPx == null) return; sc.touch(); sc.moved = true; tx = clamp(p.x - sc.grab, sc.cx - 90, sc.cx + 90); };
     sc.up = () => { lastPx = null; };
@@ -161,7 +162,7 @@ window.P3 = window.P3 || {};
       let left = 0, tot = 0; for (const k of small) { left += S[ID(k)]; tot += T0[ID(k)]; }
       sc.progress = tot ? 1 - left / tot : 0;
       const settled = sim.energy() < 25;
-      if (shop.tool === 'sieve' && tot && left / tot < 0.04 && settled) { const r = split(sc.keys, B, S); if (r.ok) sc.end({ ok: true, shake: shakeT }); }
+      if (shop.tool === 'sieve' && tot && left / tot < 0.04 && settled) { const r = split(sc.keys, B, S, 0.8); if (r.ok) sc.end({ ok: true, shake: shakeT }); }
       if (shop.tool !== 'sieve' && shakeT > 3.2 && settled) sc.end({ ok: false, why: P3.D.WHY_FAIL[shop.id].sieve });
       if (shop.tool !== 'sieve' && sc.t > 5 && sc.keys.includes('water') && settled && S[ID('water')] === 0 && shakeT > 0.4) sc.end({ ok: false, why: P3.D.WHY_FAIL[shop.id].sieve });
     };
@@ -178,14 +179,26 @@ window.P3 = window.P3 || {};
     const x0 = sc.ox + 50, x1 = sc.ox + 470, fy = sc.oy + 460;
     const jx = sc.ox + 510, jy = sc.oy + 290, jw = 130, jh = 170;
     sim.body({ segs: [[x0 - 12, fy - 58, x0 + 6, fy], [x0 + 6, fy, x1 - 6, fy], [x1 - 6, fy, x1 + 12, fy - 58]], meta: { sound: 'tray' } });
-    sim.body({ segs: [[jx, jy, jx, jy + jh], [jx, jy + jh, jx + jw, jy + jh], [jx + jw, jy + jh, jx + jw, jy]], meta: { sound: 'jar' } });
+    // فم الجرّة واسع كالقمع فلا تتساقط البرادة خارجها
+    sim.body({ segs: [[jx - 30, jy - 34, jx, jy], [jx, jy, jx, jy + jh], [jx, jy + jh, jx + jw, jy + jh], [jx + jw, jy + jh, jx + jw, jy], [jx + jw, jy, jx + jw + 30, jy - 34]], meta: { sound: 'jar' } });
     sc.ground();
-    pourMix(sc, shop.mix, shop.zoom, shop.brine, x0 + 30, fy - 120, x1 - 30, fy - 80);
+    pourMix(sc, shop.mix, shop.zoom, shop.brine, x0 + 40, fy - 95, x1 - 40, fy - 65);
     let T0 = null;
     const m = sim.magnet({ x: sc.ox + 250, y: sc.oy + 150, range: 125, str: 26000, tr: 14, reach: 36, max: 600 });
     let tx = m.x, ty = m.y, drag = false, near = 0, inJar = false;
     sc.back = (c) => { Art.tray(c, x0, x1, fy, 58); };
-    sc.front = (c) => { Art.jar(c, jx, jy, jw, jh, 'الحديد', 0); Art.magnet(c, m.x, m.y, 1.15, m.on); if (sc.t < 3.5 && !sc.moved) { c.save(); c.globalAlpha = 0.8; Art.hand(c, m.x + 10 + Math.sin(sc.t * 3) * 6, m.y - 70, 1.3); c.restore(); } };
+    // حين يقترب الطفل من النهاية تلمع البرادة الباقية في الصينية لتدلّه عليها
+    sc.overlay = (c) => {
+      if (!(sc.progress > 0.75) || sc.ended) return; const fe = ID('iron'), fc = ID('clip');
+      c.save(); c.fillStyle = '#fff6c8';
+      for (let i = 0; i < sim.n; i++) {
+        if (!sim.alive[i] || sim.held[i] >= 0 || (sim.mat[i] !== fe && sim.mat[i] !== fc) || sim.x[i] < x0 - 10 || sim.x[i] > x1 + 10 || sim.y[i] < fy - 160) continue;
+        const k = 0.5 + 0.5 * Math.sin(sc.t * 6 + i * 1.7); if (k < 0.55) continue; const R = 2 + k * 4;
+        c.globalAlpha = k; c.beginPath(); c.moveTo(sim.x[i], sim.y[i] - R * 2); c.lineTo(sim.x[i] + R * 0.4, sim.y[i] - R * 0.4); c.lineTo(sim.x[i] + R * 2, sim.y[i]); c.lineTo(sim.x[i] + R * 0.4, sim.y[i] + R * 0.4); c.lineTo(sim.x[i], sim.y[i] + R * 2); c.lineTo(sim.x[i] - R * 0.4, sim.y[i] + R * 0.4); c.lineTo(sim.x[i] - R * 2, sim.y[i]); c.lineTo(sim.x[i] - R * 0.4, sim.y[i] - R * 0.4); c.closePath(); c.fill();
+      }
+      c.restore();
+    };
+    sc.front = (c) => { Art.jar(c, jx, jy, jw, jh, 'الحديد', 0); c.strokeStyle = '#c9a24a'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(jx - 30, jy - 34); c.lineTo(jx + 2, jy); c.moveTo(jx + jw + 30, jy - 34); c.lineTo(jx + jw - 2, jy); c.stroke(); c.lineCap = 'butt'; Art.magnet(c, m.x, m.y, 1.15, m.on); if (sc.t < 3.5 && !sc.moved) { c.save(); c.globalAlpha = 0.8; Art.hand(c, m.x + 10 + Math.sin(sc.t * 3) * 6, m.y - 70, 1.3); c.restore(); } };
     sc.down = (p) => { sc.touch(); P3.A.ac(); drag = true; sc.grabT = p.type === 'touch' ? 34 : 0; sc.move(Object.assign({ drag: true }, p)); };
     sc.move = (p) => { if (!drag) return; sc.touch(); sc.moved = true; tx = clamp(p.x, 20, sc.W - 20); ty = clamp(p.y - (sc.grabT || 0), 60, fy - 14); };
     sc.up = () => { drag = false; };
@@ -197,9 +210,9 @@ window.P3 = window.P3 || {};
       let top = 1e9; for (let i = 0; i < sim.n; i++) { if (!sim.alive[i] || sim.held[i] >= 0) continue; const dx = sim.x[i] - m.x; if (dx > a && dx < b && sim.y[i] > m.y - 60) top = Math.min(top, sim.y[i] - sim.r[i]); }
       if (m.y > top - dep) m.y = top - dep;
       // لا يخترق المغناطيس جدار الجرّة
-      if (m.x > jx - 26 && m.x < jx + jw + 26 && m.y > jy - 6 && !(m.x > jx + 24 && m.x < jx + jw - 24)) m.y = Math.min(m.y, jy - 6);
-      // يُفلت الحديد فقط حين تصير الكتلة كلّها فوق فتحة الجرّة
-      const nowIn = m.y > jy - 70 && (m.count ? m.x + a > jx + 4 && m.x + b < jx + jw - 4 : m.x > jx + 10 && m.x < jx + jw - 10);
+      if (m.x > jx - 56 && m.x < jx + jw + 56 && m.y > jy - 40 && !(m.x > jx + 24 && m.x < jx + jw - 24)) m.y = Math.min(m.y, jy - 40);
+      // يُفلت الحديد حين يصير المغناطيس فوق فم الجرّة (والقمع يجمع ما يتطاير)
+      const nowIn = m.y > jy - 110 && m.x > jx + 8 && m.x < jx + jw - 8;
       if (nowIn && !inJar) { sim.release(m); m.on = false; P3.A.sfx.drop(); } else if (!nowIn && inJar) m.on = true;
       inJar = nowIn;
       if (m.x > x0 && m.x < x1 && m.y > fy - 150) near += dt;
@@ -207,10 +220,10 @@ window.P3 = window.P3 || {};
     sc.watch = () => {
       if (sc.pourQ.q.length) return; if (!T0) T0 = totals(sim);
       const J = sim.count(jx - 4, jy - 60, jx + jw + 4, jy + jh + 6, { free: true }), Tr = sim.count(x0 - 20, fy - 300, x1 + 20, fy + 6, { free: true });
-      const tot = T0[ID('iron')] + T0[ID('clip')];
-      sc.progress = tot ? (J[ID('iron')] + J[ID('clip')]) / tot : 0;
+      const tot = T0[ID('iron')] + T0[ID('clip')], inTray = Tr[ID('iron')] + Tr[ID('clip')];
+      sc.progress = tot ? Math.max(0, 1 - (inTray + m.count) / tot) : 0;
       if (shop.tool === 'magnet') {
-        if (tot && sc.progress >= 0.93 && !m.count) { const r = split(sc.keys, J, Tr); if (r.ok) sc.end({ ok: true, time: sc.t }); }
+        if (tot && inTray <= tot * 0.08 && !m.count && J[ID('iron')] + J[ID('clip')] >= tot * 0.6) { const r = split(sc.keys, J, Tr, 0.85); if (r.ok) sc.end({ ok: true, time: sc.t }); }
       } else if (near > 3.2 && m.count === 0 && J[ID('iron')] === 0) sc.end({ ok: false, why: P3.D.WHY_FAIL[shop.id].magnet });
     };
     return sc;
@@ -219,7 +232,7 @@ window.P3 = window.P3 || {};
   // ════════ ٤) ورق الترشيح ════════
   function filter(stage, shop, ui) {
     const sc = common(stage, shop, ui, 720, 640); const { sim } = sc; sc.tool = 'filter';
-    const fx = sc.ox + 450, fy = sc.oy + 210;
+    const fx = sc.ox + 450, fy = sc.oy + 236;
     sim.body({ segs: [
       [fx - 140, fy - 8, fx - 12, fy + 128], [fx - 12, fy + 128, fx - 12, fy + 188], [fx + 140, fy - 8, fx + 12, fy + 128], [fx + 12, fy + 128, fx + 12, fy + 188],
       [fx - 140, fy - 8, fx - 108, fy + 2], [fx + 140, fy - 8, fx + 108, fy + 2],
@@ -252,9 +265,11 @@ window.P3 = window.P3 || {};
       if (sc.pourQ.q.length || sc.t < 2) return; if (!T0) T0 = totals(sim);
       const n0 = sc._n0 || (sc._n0 = inJug()); const left = inJug();
       sc.progress = 1 - left / n0;
-      if (left <= Math.max(2, n0 * 0.03) && ang > 0.9) emptyT += dt; else emptyT = 0;
+      // تكاد الجرّة تفرغ، أو أُميلت إلى آخرها وبقيت قطرات عالقة في زاويتها
+      const nearEmpty = left <= Math.max(3, n0 * 0.08) && ang > 0.9, tilted = ang >= 1.8 && left <= n0 * 0.2;
+      if (nearEmpty || tilted) emptyT += dt; else emptyT = 0;
       const paper = sim.count(fx - 150, fy - 30, fx + 150, fy + 126);
-      if (emptyT > 1.2 && (paper[ID('water')] <= 2 || emptyT > 9) && sim.energy() < 30) {
+      if (emptyT > (nearEmpty ? 1.2 : 3) && (paper[ID('water')] <= 2 || emptyT > 9) && sim.energy() < 30) {
         const F = sim.count(fx - 110, ft - 4, fx + 110, fb + 6); const P = sim.count(fx - 150, fy - 30, fx + 150, fy + 130);
         const spilled = sim.count(0, fb + 8, sc.W, sc.H)[ID('water')] + sim.count(0, 0, fx - 150, fb + 8)[ID('water')];
         if (shop.tool === 'filter') {

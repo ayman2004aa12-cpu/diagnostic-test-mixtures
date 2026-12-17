@@ -30,7 +30,7 @@ window.P3 = window.P3 || {};
 
     // ———— بناء الآلة في المحاكاة ————
     function build() {
-      sim = new P3.Sim(W, H, 2200); sim.crystalZoom = 1.3; sim.vmax = 420; parts = []; flyers = []; ended = false; M.runT = 0; M.result = null; M.emptyAt = 0; M.acc = 0;
+      sim = new P3.Sim(W, H, 2200); sim.crystalZoom = 1.3; sim.vmax = 420; parts = []; flyers = []; ended = false; M.runT = 0; M.result = null; M.emptyAt = 0; M.acc = 0; M.sig = null; M.stillT = 0;
       const cx = M.cx;
       M.slots.forEach((tool, k) => {
         const y = M.slotY(k), s = M.side(k), P = { tool, k, y, s, out: null };
@@ -124,8 +124,10 @@ window.P3 = window.P3 || {};
         // ماء ما زال في الطريق (ليس في وعاء نهائي)؟
         let wAll = sim.total('water'), wDone = 0; for (const P of parts) if (P.out && P.tool !== 'filter') wDone += sim.count(P.out.x0, P.out.y0, P.out.x1, P.out.y1)[ID('water')];
         wDone += sim.count(M.basin.x0, M.basin.y0, M.basin.x1, M.basin.y1)[ID('water')] + sim.count(0, M.basinY + 86, W, H)[ID('water')];
-        M.dbg = { hot, transit: wAll - wDone, wAll, e: +sim.energy().toFixed(1) };
-        if ((!hot && wAll - wDone < Math.max(10, wAll * 0.05) && sim.energy() < 14) || M.runT > M.emptyAt + 32) { ended = true; P3.A.sfx.hum(false); M.result = evaluate(); opts.onResult && opts.onResult(M.result); }
+        const en = sim.energy(), sig = (wAll - wDone) + wAll * 0.5; // يتغير ما دام الماء يتحرك أو يتبخر
+        if (M.sig == null || Math.abs(sig - M.sig) > 2 || en > 26) { M.sig = sig; M.stillT = 0; } else M.stillT += dt; // لا تقدّم ولا حركة: الآلة استقرت
+        M.dbg = { hot, transit: wAll - wDone, wAll, e: +en.toFixed(1), still: +M.stillT.toFixed(1) };
+        if ((!hot && wAll - wDone < Math.max(10, wAll * 0.05) && en < 14) || M.stillT > 3.5 || M.runT > M.emptyAt + 22) { ended = true; P3.A.sfx.hum(false); M.result = evaluate(); opts.onResult && opts.onResult(M.result); }
       }
     }
 
