@@ -30,16 +30,18 @@ window.P3 = window.P3 || {};
     }
     set(scene) {
       if (this.scene && this.scene.dispose) this.scene.dispose();
-      this.scene = scene; this.layout(); this.pointers.clear();
-      if (!this.raf) { this.last = performance.now(); this.raf = requestAnimationFrame((t) => this.tick(t)); }
+      this.scene = scene; this.layout(); this.pointers.clear(); this.last = 0;
+      if (!this.raf) this.raf = requestAnimationFrame((t) => this.tick(t));
     }
     stop() { if (this.scene && this.scene.dispose) this.scene.dispose(); this.scene = null; cancelAnimationFrame(this.raf); this.raf = 0; }
     tick(t) {
       this.raf = requestAnimationFrame((tt) => this.tick(tt));
-      const dt = Math.min(1 / 30, (t - this.last) / 1000); this.last = t; const sc = this.scene; if (!sc) return;
+      // بعض المتصفحات (وخاصة على الهواتف) تعطي إطارين بالزمن نفسه أو زمنًا أقدم: لا نحرّك المحاكاة بزمن صفري أو سالب
+      let dt = this.last ? (t - this.last) / 1000 : 1 / 60; if (t > this.last) this.last = t;
+      dt = dt > 0 ? Math.min(1 / 30, dt) : 0; const sc = this.scene; if (!sc) return;
       if (document.hidden) return;
       try {
-        sc.update && sc.update(dt);
+        if (dt > 0.0005 && sc.update) sc.update(dt);
         const c = this.ctx; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = sc.letterbox || '#120e0a'; c.fillRect(0, 0, this.cv.width, this.cv.height);
         c.setTransform(this.s * this.dpr, 0, 0, this.s * this.dpr, this.ox * this.dpr, this.oy * this.dpr);
         c.save(); c.beginPath(); c.rect(0, 0, sc.W, sc.H); c.clip(); sc.draw(c, dt); c.restore();

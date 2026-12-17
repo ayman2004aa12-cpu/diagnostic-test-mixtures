@@ -149,7 +149,7 @@ window.P3 = window.P3 || {};
     sc.tick = (dt) => {
       if (auto) { tx = sc.cx + Math.sin(sc.t * 15) * 30; sc.moved = true; }
       if (jig > 0) { tx = sc.cx + Math.sin(sc.t * 30) * 50 * jig; jig = Math.max(0, jig - dt * 1.6); }
-      const nx = lerp(sx, tx, 0.55); const v = Math.abs(nx - sx) / dt; sx = nx;
+      const nx = lerp(sx, tx, 0.55); const v = dt > 0 ? Math.abs(nx - sx) / dt : 0; sx = nx;
       shakeV = lerp(shakeV, clamp(v / 340, 0, 1), 0.25); sv.shake = shakeV;
       if (shakeV > 0.25) { shakeT += dt; if (Math.random() < shakeV * 0.5) P3.A.sfx.shake(shakeV); }
       sim.moveBody(sv, sx, sy, 0);
@@ -313,7 +313,7 @@ window.P3 = window.P3 || {};
     sc.tick = (dt) => {
       if (night > 0) { night -= dt; ht.level = 0; if (night <= 0) { th = 0.05; tTh = 0.05; day++; } return; }
       if (auto) { tTh = Math.min(Math.PI, tTh + dt * 1.5); sc.moved = true; }
-      const prev = th; th = lerp(th, tTh, 0.2); const sp = Math.max(0, (th - prev) / dt);
+      const prev = th; th = lerp(th, tTh, 0.2); const sp = dt > 0 ? Math.max(0, (th - prev) / dt) : 0;
       ht.level = Math.min(3.5, sp) * Math.sin(th) * 0.95;
       if (ht.level > 0.2 && Math.random() < 0.06 && hasW) P3.A.sfx.sizzle();
       if (th > Math.PI - 0.04) { night = 0.9; dayDone = true; th = Math.PI; }

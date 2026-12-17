@@ -99,7 +99,7 @@ window.P3 = window.P3 || {};
 
     // ———— خطوة الزمن ————
     step(dt) {
-      if (this.paused) return;
+      if (this.paused || !(dt > 0.0005)) return;
       dt = Math.min(dt, 1 / 30); this.time += dt;
       const sub = this.sub, h = dt / sub;
       for (const m of this.magnets) { m.vx = (m.x - m.lx) / dt; m.vy = (m.y - m.ly) / dt; }
@@ -300,6 +300,9 @@ window.P3 = window.P3 || {};
         if (!alive[i]) continue;
         if (held[i] >= 0) { vx[i] = 0; vy[i] = 0; continue; }
         vx[i] = (x[i] - px[i]) * inv; vy[i] = (y[i] - py[i]) * inv;
+        if (!(vx[i] === vx[i] && vy[i] === vy[i] && x[i] === x[i] && y[i] === y[i])) { // حماية: لا تضيع حبيبة بقيمة غير عددية
+          x[i] = px[i] === px[i] ? px[i] : this.W / 2; y[i] = py[i] === py[i] ? py[i] : 40; vx[i] = 0; vy[i] = 0; continue;
+        }
         if (vm) { const sp2 = vx[i] * vx[i] + vy[i] * vy[i]; if (sp2 > vm * vm) { const k = vm / Math.sqrt(sp2); vx[i] *= k; vy[i] *= k; } }
         const mi = this.mat[i];
         if (mi !== WATER) { if (this.wn[i] < 2 && Math.abs(vx[i]) < 6) vx[i] *= 0.7; if (mi !== MAT.iron.id) this.ang[i] += vx[i] * h / this.r[i] * 0.6; }
